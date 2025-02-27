@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace Platformer;
 
@@ -46,6 +47,32 @@ public class TileMap
     public void LoadContent(ContentManager content)
     {
         tileTexture = content.Load<Texture2D>("Graphics/tileset-test");
+    }
+
+    private bool _demoPaintAction = false;
+    private bool _lastMousePressed = false;
+
+    public void Update()
+    {
+        MouseState mouseState = Mouse.GetState();
+
+        // TODO: remove this later
+        if (mouseState.LeftButton == ButtonState.Pressed)
+        {
+            var x = mouseState.X / 48;
+            var y = mouseState.Y / 48;
+            if (!_lastMousePressed)
+            {
+                _demoPaintAction = GetTile(x, y) == 0;
+            }
+
+            if (0 <= x && x < _map.GetLength(1) && 0 <= y && y < _map.GetLength(0))
+            {
+                _map[y, x] = _demoPaintAction ? 1 : 0;
+            }
+        }
+
+        _lastMousePressed = mouseState.LeftButton == ButtonState.Pressed;
     }
 
     public void Draw(SpriteBatch spriteBatch)
