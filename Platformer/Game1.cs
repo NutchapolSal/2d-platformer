@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System.Diagnostics;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 
@@ -8,6 +9,8 @@ public class Game1 : Game
 {
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
+
+    private TileMap _tileMap;
 
     public Game1()
     {
@@ -19,6 +22,7 @@ public class Game1 : Game
     protected override void Initialize()
     {
         // TODO: Add your initialization logic here
+        _tileMap = new TileMap();
 
         base.Initialize();
     }
@@ -28,6 +32,8 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
         // TODO: use this.Content to load your game content here
+
+        _tileMap.LoadContent(Content);
     }
 
     protected override void Update(GameTime gameTime)
@@ -42,9 +48,14 @@ public class Game1 : Game
 
     protected override void Draw(GameTime gameTime)
     {
+        Debug.Assert(_spriteBatch != null, "_spriteBatch should be loaded");
+
         GraphicsDevice.Clear(Color.CornflowerBlue);
 
         // TODO: Add your drawing code here
+        _spriteBatch.Begin();
+        _tileMap.Draw(_spriteBatch);
+        _spriteBatch.End();
 
         base.Draw(gameTime);
     }
