@@ -63,7 +63,7 @@ public class TileMap
                 var (uTile, vTile) = cornerValueToTileMapping[cornerValue];
 
                 var sourceRectangle = new Rectangle(uTile * 16, vTile * 16, 16, 16);
-                var destinationRectangle = new Rectangle(u * 48, v * 48, 48, 48);
+                var destinationRectangle = new Rectangle((u * 48) - 24, (v * 48) - 24, 48, 48);
 
                 spriteBatch.Draw(tileTexture, destinationRectangle, sourceRectangle, Color.White);
             }
