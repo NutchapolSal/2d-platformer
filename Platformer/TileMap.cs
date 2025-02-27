@@ -9,6 +9,25 @@ public class TileMap
     private readonly int[,] _map;
 
     private Texture2D? tileTexture;
+    private static readonly XY[] cornerValueToTileMapping =
+    [
+        new(0, 3),
+        new(3, 3),
+        new(0, 2),
+        new(1, 2),
+        new(0, 0),
+        new(3, 2),
+        new(2, 3),
+        new(3, 1),
+        new(1, 3),
+        new(0, 1),
+        new(1, 0),
+        new(2, 2),
+        new(3, 0),
+        new(2, 0),
+        new(1, 1),
+        new(2, 1),
+    ];
 
     public TileMap()
     {
@@ -19,8 +38,8 @@ public class TileMap
             {0, 1, 0, 1, 1, 1, 0},
             {0, 0, 1, 1, 1, 0, 0},
             {0, 0, 0, 0, 1, 0, 0},
-            {0, 0, 0, 1, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 1, 0, 0, 1},
+            {0, 0, 0, 0, 0, 1, 0},
         };
     }
 
@@ -31,18 +50,33 @@ public class TileMap
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        for (var y = 0; y < _map.GetLength(0); y++)
+        for (var v = 0; v < _map.GetLength(0) + 1; v++)
         {
-            for (var x = 0; x < _map.GetLength(1); x++)
+            for (var u = 0; u < _map.GetLength(1) + 1; u++)
             {
-                var v = _map[y, x];
-                if (v == 0) { continue; }
+                var downRight = GetTile(u, v);
+                var downLeft = GetTile(u - 1, v);
+                var upRight = GetTile(u, v - 1);
+                var upLeft = GetTile(u - 1, v - 1);
 
-                var sourceRectangle = new Rectangle(32, 16, 16, 16);
-                var destinationRectangle = new Rectangle(x * 48, y * 48, 48, 48);
+                var cornerValue = upLeft * 1 + upRight * 2 + downLeft * 4 + downRight * 8;
+                var (uTile, vTile) = cornerValueToTileMapping[cornerValue];
+
+                var sourceRectangle = new Rectangle(uTile * 16, vTile * 16, 16, 16);
+                var destinationRectangle = new Rectangle(u * 48, v * 48, 48, 48);
 
                 spriteBatch.Draw(tileTexture, destinationRectangle, sourceRectangle, Color.White);
             }
         }
+    }
+
+    private int GetTile(int x, int y)
+    {
+        if (!(0 <= x && x < _map.GetLength(1) && 0 <= y && y < _map.GetLength(0)))
+        {
+            return 0;
+        }
+
+        return _map[y, x];
     }
 }
