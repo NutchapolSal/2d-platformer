@@ -10,7 +10,9 @@ public class Game1 : Game
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
 
+    // TODO: replace this with a scene system later
     private TileMap _tileMap;
+    private Player _player;
 
     public Game1()
     {
@@ -23,6 +25,7 @@ public class Game1 : Game
     {
         // TODO: Add your initialization logic here
         _tileMap = new TileMap();
+        _player = new Player(_tileMap);
 
         base.Initialize();
     }
@@ -33,6 +36,7 @@ public class Game1 : Game
 
         // TODO: use this.Content to load your game content here
 
+        _player.LoadContent(Content);
         _tileMap.LoadContent(Content);
     }
 
@@ -43,6 +47,7 @@ public class Game1 : Game
 
         // TODO: Add your update logic here
         _tileMap.Update();
+        _player.Update(gameTime);
 
         base.Update(gameTime);
     }
@@ -56,6 +61,7 @@ public class Game1 : Game
         // TODO: Add your drawing code here
         _spriteBatch.Begin();
         _tileMap.Draw(_spriteBatch);
+        _player.Draw(_spriteBatch);
         _spriteBatch.End();
 
         base.Draw(gameTime);

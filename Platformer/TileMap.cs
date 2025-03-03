@@ -7,6 +7,9 @@ namespace Platformer;
 
 public class TileMap
 {
+    // TODO: break this into a dual-grid renderer and a map data structure
+    // a map can have multiple renderers for different tilesets
+
     private readonly int[,] _map;
 
     private Texture2D? tileTexture;
@@ -105,5 +108,10 @@ public class TileMap
         }
 
         return _map[y, x];
+    }
+
+    public bool IsSolid(int x, int y)
+    {
+        return GetTile(x, y) != 0;
     }
 }
