@@ -1,3 +1,5 @@
+using System;
+using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -11,6 +13,8 @@ public class TileMap
     // a map can have multiple renderers for different tilesets
 
     private readonly int[,] _map;
+    public static readonly float TILE_SIZE = 4;
+    public static readonly float HALF_TILE_SIZE = TILE_SIZE / 2;
 
     private Texture2D? tileTexture;
     private static readonly XY[] cornerValueToTileMapping =
@@ -62,8 +66,8 @@ public class TileMap
         // TODO: remove this later
         if (mouseState.LeftButton == ButtonState.Pressed)
         {
-            var x = mouseState.X / 48;
-            var y = mouseState.Y / 48;
+            var x = (int)(mouseState.X / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
+            var y = (int)(mouseState.Y / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
             if (!_lastMousePressed)
             {
                 _demoPaintAction = GetTile(x, y) == 0;
@@ -80,6 +84,8 @@ public class TileMap
 
     public void Draw(SpriteBatch spriteBatch)
     {
+        Debug.Assert(tileTexture != null, "tileTexture should be loaded");
+
         for (var v = 0; v < _map.GetLength(0) + 1; v++)
         {
             for (var u = 0; u < _map.GetLength(1) + 1; u++)
@@ -92,12 +98,35 @@ public class TileMap
                 var cornerValue = upLeft * 1 + upRight * 2 + downLeft * 4 + downRight * 8;
                 var (uTile, vTile) = cornerValueToTileMapping[cornerValue];
 
-                var sourceRectangle = new Rectangle(uTile * 16, vTile * 16, 16, 16);
-                var destinationRectangle = new Rectangle((u * 48) - 24, (v * 48) - 24, 48, 48);
+                var sourceRectangle = new Rectangle(uTile * tileTexture.Width / 4, vTile * tileTexture.Height / 4, tileTexture.Width / 4, tileTexture.Height / 4);
+                var destinationRectangle = new Rectangle(
+                    (int)((u * TILE_SIZE - HALF_TILE_SIZE) * GameObject.PIXELS_PER_UNIT),
+                    (int)((v * TILE_SIZE - HALF_TILE_SIZE) * GameObject.PIXELS_PER_UNIT),
+                    (int)(TILE_SIZE * GameObject.PIXELS_PER_UNIT),
+                    (int)(TILE_SIZE * GameObject.PIXELS_PER_UNIT));
 
                 spriteBatch.Draw(tileTexture, destinationRectangle, sourceRectangle, Color.White);
             }
         }
+    }
+
+    public Vector2 WorldToTile(Vector2 worldPosition)
+    {
+        return worldPosition / TILE_SIZE;
+    }
+
+    public Vector2 TileToWorld(Vector2 tilePosition)
+    {
+        return tilePosition * TILE_SIZE;
+    }
+    public float WorldToTile(float worldPosition)
+    {
+        return worldPosition / TILE_SIZE;
+    }
+
+    public float TileToWorld(float tilePosition)
+    {
+        return tilePosition * TILE_SIZE;
     }
 
     private int GetTile(int x, int y)
@@ -113,5 +142,10 @@ public class TileMap
     public bool IsSolid(int x, int y)
     {
         return GetTile(x, y) != 0;
+    }
+
+    public bool IsSolid(XY pos)
+    {
+        return IsSolid(pos.X, pos.Y);
     }
 }
