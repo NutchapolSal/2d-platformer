@@ -17,6 +17,10 @@ public class Player
 
     private static Vector2 _size = new(2, 7);
     private static Vector2 _origin = new(0.5f, 1f);
+    private static readonly float topOffset = -(_size.Y * _origin.Y);
+    private static readonly float bottomOffset = _size.Y * (1 - _origin.Y);
+    private static readonly float leftOffset = -(_size.X * _origin.X);
+    private static readonly float rightOffset = _size.X * (1 - _origin.X);
 
     private const float GRAVITY = 1;
 
@@ -67,10 +71,24 @@ public class Player
             var originalPosition = _position;
             var newPosition = originalPosition + direction * length;
 
+
+            float newTop = _position.Y + topOffset;
+            float newBottom = _position.Y + bottomOffset;
+            float newLeft = _position.X + leftOffset;
+            float newRight = _position.X + rightOffset;
+
             if (CheckCollision(new Vector2(newPosition.X, originalPosition.Y)))
             {
-                newPosition.X = originalPosition.X;
-                _velocity.X = 0;
+                if (0 < direction.X)
+                {
+                    newPosition.X = _referenceMap.TileToWorld(MathF.Ceiling(_referenceMap.WorldToTile(newRight))) - rightOffset;
+                    _velocity.X = 0;
+                }
+                else if (direction.X < 0)
+                {
+                    newPosition.X = _referenceMap.TileToWorld(MathF.Floor(_referenceMap.WorldToTile(newLeft))) - leftOffset;
+                    _velocity.X = 0;
+                }
             }
 
             _isOnGround = false;
@@ -78,13 +96,13 @@ public class Player
             {
                 if (0 < direction.Y)
                 {
-                    newPosition.Y = _referenceMap.TileToWorld(MathF.Floor(_referenceMap.WorldToTile(newPosition.Y)));
+                    newPosition.Y = _referenceMap.TileToWorld(MathF.Ceiling(_referenceMap.WorldToTile(newBottom))) - bottomOffset;
                     _isOnGround = true;
                     _velocity.Y = 0;
                 }
                 else if (direction.Y < 0)
                 {
-                    newPosition.Y = originalPosition.Y;
+                    newPosition.Y = _referenceMap.TileToWorld(MathF.Floor(_referenceMap.WorldToTile(newTop))) - topOffset;
                     _velocity.Y = 0;
                 }
 
@@ -113,10 +131,10 @@ public class Player
         // XY bottomLeftTileCorner = new((int)MathF.Floor(bottomLeftTile.X), (int)MathF.Ceiling(bottomLeftTile.Y));
         // XY bottomRightTileCorner = new((int)MathF.Ceiling(bottomRightTile.X), (int)MathF.Ceiling(bottomRightTile.Y));        
 
-        float top = position.Y - _size.Y * _origin.Y;
-        float bottom = position.Y + _size.Y * (1 - _origin.Y);
-        float left = position.X - _size.X * _origin.X;
-        float right = position.X + _size.X * (1 - _origin.X);
+        float top = position.Y + topOffset;
+        float bottom = position.Y + bottomOffset;
+        float left = position.X + leftOffset;
+        float right = position.X + rightOffset;
 
         float topTileFrac = _referenceMap.WorldToTile(top);
         float bottomTileFrac = _referenceMap.WorldToTile(bottom);
