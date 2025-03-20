@@ -58,8 +58,6 @@ public class Player
             _velocity.X = 0;
         }
 
-        _position += _velocity;
-
         var length = _velocity.Length();
         if (0 < length)
         {
@@ -163,3 +161,4 @@ public class Player
             0
         );
     }
+}
