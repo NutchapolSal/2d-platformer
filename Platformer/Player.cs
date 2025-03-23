@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework.Input;
 namespace Platformer;
 
 // TODO: make this generally better
-public class Player
+public class Player : GameObject
 {
     private Texture2D? _texture;
     private Vector2 _position;
@@ -22,7 +22,7 @@ public class Player
     private static readonly float leftOffset = -(_size.X * _origin.X);
     private static readonly float rightOffset = _size.X * (1 - _origin.X);
 
-    private const float GRAVITY = 1;
+    private const float GRAVITY = 80f;
 
     public Player(TileMap referenceMap)
     {
@@ -32,12 +32,12 @@ public class Player
         _isOnGround = false;
     }
 
-    public void LoadContent(ContentManager content)
+    public override void LoadContent(ContentManager content)
     {
-        _texture = content.Load<Texture2D>("Graphics/character");
+        _texture = content.Load<Texture2D>("Graphics/rect-cornered");
     }
 
-    public void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
         if (!_isOnGround)
         {
@@ -46,23 +46,23 @@ public class Player
 
         if (Keyboard.GetState().IsKeyDown(Keys.Space) && _isOnGround)
         {
-            _velocity.Y = -0.42f;
+            _velocity.Y = -40f;
         }
 
         if (Keyboard.GetState().IsKeyDown(Keys.Left))
         {
-            _velocity.X = -0.2f;
+            _velocity.X = -12f;
         }
         else if (Keyboard.GetState().IsKeyDown(Keys.Right))
         {
-            _velocity.X = 0.2f;
+            _velocity.X = 12f;
         }
         else
         {
             _velocity.X = 0;
         }
 
-        var length = _velocity.Length();
+        var length = _velocity.Length() * (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (0 < length)
         {
             var direction = _velocity;
@@ -109,6 +109,35 @@ public class Player
             }
 
             _position = newPosition;
+
+            // for (float v = 0; ; v += MathF.Min(length - v, 3))
+            // {
+            //     var nextPosition = originalPosition + direction * v;
+
+            //     // collision detection
+            //     (int tileX, int tileY) = _referenceMap.WorldToTile(nextPosition);
+
+            //     if (_referenceMap.IsSolid(tileX, tileY))
+            //     {
+            //         if (direction.Y < 0)
+            //         {
+            //             _isOnGround = true;
+            //         }
+            //         if (direction.X != 0)
+            //         {
+            //             _velocity.X = 0;
+            //         }
+            //         if (direction.Y != 0)
+            //         {
+            //             _velocity.Y = 0;
+            //         }
+            //         break;
+            //     }
+
+            //     _position = nextPosition;
+
+            //     if (!(v < length)) { break; }
+            // }
         }
 
 
@@ -160,7 +189,7 @@ public class Player
         return false;
     }
 
-    public void Draw(SpriteBatch spriteBatch)
+    public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
         Debug.Assert(_texture != null, "_texture should be loaded");
 

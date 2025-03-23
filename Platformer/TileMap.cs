@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Platformer;
 
-public class TileMap
+public class TileMap : GameObject
 {
     // TODO: break this into a dual-grid renderer and a map data structure
     // a map can have multiple renderers for different tilesets
@@ -59,7 +59,7 @@ public class TileMap
         };
     }
 
-    public void LoadContent(ContentManager content)
+    public override void LoadContent(ContentManager content)
     {
         tileTexture = content.Load<Texture2D>("Graphics/tileset-test");
     }
@@ -67,8 +67,10 @@ public class TileMap
     private bool _demoPaintAction = false;
     private bool _lastMousePressed = false;
 
-    public void Update()
+    public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
+        base.Update(gameTime, parentTranslate);
+
         MouseState mouseState = Mouse.GetState();
 
         // TODO: remove this later
@@ -90,7 +92,7 @@ public class TileMap
         _lastMousePressed = mouseState.LeftButton == ButtonState.Pressed;
     }
 
-    public void Draw(SpriteBatch spriteBatch)
+    public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
         Debug.Assert(tileTexture != null, "tileTexture should be loaded");
 
