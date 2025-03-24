@@ -17,8 +17,8 @@ public class Game1 : Game
     {
         _graphics = new GraphicsDeviceManager(this)
         {
-            PreferredBackBufferWidth = 1280,
-            PreferredBackBufferHeight = 640,
+            PreferredBackBufferWidth = (int)(75 * GameObject.PIXELS_PER_UNIT),
+            PreferredBackBufferHeight = (int)(50 * GameObject.PIXELS_PER_UNIT),
 
             // change framerate to vsync
             SynchronizeWithVerticalRetrace = false
