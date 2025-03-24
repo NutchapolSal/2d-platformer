@@ -23,6 +23,20 @@ public class Player : GameObject
     private static readonly float rightOffset = _size.X * (1 - _origin.X);
 
     private const float GRAVITY = 80f;
+    private const float MAX_JUMP_HEIGHT = 9f;
+    private const float MAX_JUMP_SECONDS = 0.25f;
+    private const float JUMP_SPEED = MAX_JUMP_HEIGHT / MAX_JUMP_SECONDS;
+    private const float INPUT_SPEED = 20f;
+
+    private float _jumpStartHeight = 0;
+    private TimeSpan _jumpStartTime = TimeSpan.Zero;
+    private bool _isJumping = false;
+
+    private bool _lastJumpInput = false;
+
+    private float _jumpVY = 0;
+    private float _gravityVY = 0;
+    private float _inputVX = 0;
 
     public Player(TileMap referenceMap)
     {
@@ -39,28 +53,56 @@ public class Player : GameObject
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
-        if (!_isOnGround)
+        if (Keyboard.GetState().IsKeyDown(Keys.Space) && _lastJumpInput && _isOnGround)
         {
-            _velocity.Y += GRAVITY * (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            _isJumping = true;
+            _jumpStartHeight = _position.Y;
+            _jumpStartTime = gameTime.TotalGameTime;
         }
 
-        if (Keyboard.GetState().IsKeyDown(Keys.Space) && _isOnGround)
+        if (_isJumping)
         {
-            _velocity.Y = -40f;
+            var timeSinceJump = gameTime.TotalGameTime - _jumpStartTime;
+            if (MAX_JUMP_SECONDS < timeSinceJump.TotalSeconds)
+            {
+                _isJumping = false;
+                _jumpVY = 0;
+            }
+            else
+            {
+                _jumpVY = -JUMP_SPEED;
+            }
         }
+
+        if (_isJumping && Keyboard.GetState().IsKeyUp(Keys.Space))
+        {
+            _isJumping = false;
+            _jumpVY = 0;
+        }
+
+        if (!_isOnGround && !_isJumping)
+        {
+            _gravityVY += GRAVITY * (float)gameTime.ElapsedGameTime.TotalSeconds;
+        }
+        else { _gravityVY = 0; }
+
+        _lastJumpInput = Keyboard.GetState().IsKeyDown(Keys.Space);
 
         if (Keyboard.GetState().IsKeyDown(Keys.Left))
         {
-            _velocity.X = -12f;
+            _inputVX = -INPUT_SPEED;
         }
         else if (Keyboard.GetState().IsKeyDown(Keys.Right))
         {
-            _velocity.X = 12f;
+            _inputVX = INPUT_SPEED;
         }
         else
         {
-            _velocity.X = 0;
+            _inputVX = 0;
         }
+
+        _velocity = new Vector2(_inputVX, _jumpVY + _gravityVY);
 
         var length = _velocity.Length() * (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (0 < length)
