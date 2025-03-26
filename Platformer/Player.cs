@@ -75,8 +75,6 @@ public class Player : GameObject
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
-        _velocity = Vector2.Zero;
-
         if (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput && (_isOnGround || _isOnWall))
         {
             _isJumping = true;
@@ -178,7 +176,6 @@ public class Player : GameObject
             _isPushingWall = false;
             if (CheckCollision(new Vector2(newPosition.X, originalPosition.Y)))
             {
-                _isOnWall = true;
                 if (0 != direction.X)
                 {
                     _velocity.X = 0;
