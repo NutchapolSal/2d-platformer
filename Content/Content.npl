@@ -23,6 +23,27 @@
 				"MakeSquare": "False",
 				"TextureFormat": "Color"
 			}
+		},
+        "fonts":
+		{
+			"path": "Fonts/*.spritefont",
+			"recursive": "True",
+			"action": "build",
+			"importer": "FontDescriptionImporter",
+			"processor": "FontDescriptionProcessor",
+			"processorParam":
+			{
+				"PremultiplyAlpha": "True",
+				"TextureFormat": "Compressed"
+			}
+		},
+		"audio":
+		{
+			"path": "Audio/*.ogg",
+			"recursive": "True",
+			"action": "build",
+			"importer": "OggImporter",
+			"processor": "SoundEffectProcessor"
 		}
 	}
 }

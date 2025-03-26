@@ -25,7 +25,7 @@ public class Game1 : Game
         };
         IsFixedTimeStep = false;
 
-        _sceneManager = new SceneManager(this, new MenuBackgroundScene());
+        _sceneManager = new SceneManager(this, new GameScene());
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
