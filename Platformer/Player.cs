@@ -192,13 +192,15 @@ public class Player : GameObject
                 }
             } // horizontal collision resolve
 
-            _isOnGround = false;
+            CheckOnGroundCollision(
+                new Vector2(originalPosition.X, newPosition.Y),
+                out _isOnGround
+            );
             if (CheckCollision(new Vector2(originalPosition.X, newPosition.Y)))
             {
                 if (0 < direction.Y)
                 {
                     newPosition.Y = _referenceMap.TileToWorld(MathF.Ceiling(_referenceMap.WorldToTile(newBottom))) - bottomOffset;
-                    _isOnGround = true;
                     _velocity.Y = 0;
                 }
                 else if (direction.Y < 0)
@@ -260,6 +262,16 @@ public class Player : GameObject
         isOnWall = CheckCollision(top, bottom, left - ON_WALL_CHECK_DIST, right + ON_WALL_CHECK_DIST);
         isOnLeftWall = CheckCollision(top, bottom, left - ON_WALL_CHECK_DIST, position.X);
         isOnRightWall = CheckCollision(top, bottom, position.X, right + ON_WALL_CHECK_DIST);
+    }
+
+    private void CheckOnGroundCollision(Vector2 position, out bool isOnGround)
+    {
+        float top = position.Y + bottomOffset;
+        // HACK: fix jittery _isOnGround flag that mess with jump inputs
+        float bottom = position.Y + bottomOffset + 0.01f;
+        float left = position.X + leftOffset;
+        float right = position.X + rightOffset;
+        isOnGround = CheckCollision(top, bottom, left, right);
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
