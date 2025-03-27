@@ -38,7 +38,10 @@ public class Player : GameObject
     private const float WALL_SLIDE_GRAVITY_TRANSITION_SUSTAIN = 0.1f;
     private const float ON_WALL_CHECK_DIST = 0.5f;
     private const float WALL_JUMP_FORCE_TIME = 0.16f;
-    private const float WALL_JUMP_REPEL_X = 20f;
+    private const float WALL_JUMP_NEUTRAL_REPEL_X = 20f;
+    private const float WALL_JUMP_PUSH_REPEL_BONUS_X = 10f;
+    private const float WALL_JUMP_PENALTY_SECONDS = 0.1f;  // How much time to decrease from normal jumping
+    private const float WALL_JUMP_FORCE_TIME_PENALTY = 0.1f;  // How much time to increase forced velocity
 
     private bool _isOnGround;
     private bool _isJumping = false;
@@ -49,7 +52,7 @@ public class Player : GameObject
     private bool _lastPushingWall = false;  // For falling -> wallslide transition
 
     private float _jumpStartHeight = 0;
-    private TimeSpan _jumpStartTime = TimeSpan.Zero;
+    private double _jumpStartTime = 0;
 
     private bool _lastJumpInput = false;
 
@@ -79,18 +82,22 @@ public class Player : GameObject
         {
             _isJumping = true;
             _jumpStartHeight = _position.Y;
-            _jumpStartTime = gameTime.TotalGameTime;
+            _jumpStartTime = gameTime.TotalGameTime.TotalSeconds;
             if (!_isOnGround && _isOnWall)
             {
-                _forcedMoveX = (_isOnLeftWall) ? WALL_JUMP_REPEL_X : -WALL_JUMP_REPEL_X;
+                _jumpStartTime -= (_isPushingWall) ? WALL_JUMP_PENALTY_SECONDS : 0.0f;
+                _forcedMoveX = WALL_JUMP_NEUTRAL_REPEL_X;
+                _forcedMoveX += (_isPushingWall) ? WALL_JUMP_PUSH_REPEL_BONUS_X : 0.0f;
+                _forcedMoveX *= (_isOnLeftWall) ? 1.0f : -1.0f;
                 _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
+                _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
             }
         }
 
         if (_isJumping)
         {
-            var timeSinceJump = gameTime.TotalGameTime - _jumpStartTime;
-            if (MAX_JUMP_SECONDS < timeSinceJump.TotalSeconds)
+            var timeSinceJump = gameTime.TotalGameTime.TotalSeconds - _jumpStartTime;
+            if (MAX_JUMP_SECONDS < timeSinceJump)
             {
                 _isJumping = false;
                 _jumpVY = 0;
@@ -160,7 +167,6 @@ public class Player : GameObject
 
             var originalPosition = _position;
             var newPosition = originalPosition + direction * length;
-
 
             float newTop = _position.Y + topOffset;
             float newBottom = _position.Y + bottomOffset;
