@@ -27,6 +27,9 @@ public class Player : GameObject
     private const float JUMP_SPEED = MAX_JUMP_HEIGHT / MAX_JUMP_SECONDS;
 
     private const float INPUT_SPEED = 20f;
+    private const float INPUT_PULL_FACTOR = 0.2f; // smaller = more pull
+    private const float INPUT_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
+
 
     private const float WALL_SLIDE_GRAVITY = 0.15f * GRAVITY;
     // NOTE: I suck at naming things
@@ -133,15 +136,15 @@ public class Player : GameObject
 
         if (Keyboard.GetState().IsKeyDown(Keys.Left))
         {
-            _inputVX = -INPUT_SPEED;
+            _inputVX = float.Lerp(-INPUT_SPEED, _inputVX, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else if (Keyboard.GetState().IsKeyDown(Keys.Right))
         {
-            _inputVX = INPUT_SPEED;
+            _inputVX = float.Lerp(INPUT_SPEED, _inputVX, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else
         {
-            _inputVX = 0;
+            _inputVX = float.Lerp(0, _inputVX, MathF.Pow(INPUT_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
 
         if (_forcedMoveXTimer > 0)
