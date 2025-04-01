@@ -24,7 +24,12 @@ public class Player : GameObject
     private const float GRAVITY = 80f;
     private const float MAX_JUMP_HEIGHT = 9f;
     private const float MAX_JUMP_SECONDS = 0.25f;
-    private const float JUMP_SPEED = MAX_JUMP_HEIGHT / MAX_JUMP_SECONDS;
+
+    // parabolic jump curve
+    // https://www.desmos.com/calculator/a4psuiamfm
+    // the *2 probably has something to do with l'hopital's rule
+    private const float JUMP_START_VELOCITY = (1 / MAX_JUMP_SECONDS) * 2 * MAX_JUMP_HEIGHT;
+    private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
 
     private const float INPUT_SPEED = 20f;
     private const float INPUT_PULL_FACTOR = 0.2f; // smaller = more pull
@@ -107,14 +112,22 @@ public class Player : GameObject
             }
             else
             {
-                _jumpVY = -JUMP_SPEED;
+                var remainingJumpTime = MAX_JUMP_SECONDS - timeSinceJump;
+                _jumpVY = -JUMP_START_VELOCITY * (float)(remainingJumpTime / MAX_JUMP_SECONDS);
             }
         }
 
         if (_isJumping && Keyboard.GetState().IsKeyUp(Keys.Space))
         {
             _isJumping = false;
-            _jumpVY = 0;
+        }
+        if (!_isJumping && _jumpVY != 0)
+        {
+            _jumpVY = float.Lerp(0, _jumpVY, MathF.Pow(JUMP_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            if (float.Abs(_jumpVY) < 0.1f)
+            {
+                _jumpVY = 0;
+            }
         }
 
         if (!_isOnGround && !_isJumping)
