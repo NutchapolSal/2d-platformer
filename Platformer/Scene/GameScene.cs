@@ -78,8 +78,9 @@ public class GameScene : AbstractScene
         if (GoBackTriggered)
         {
             ChangeUpperScene(new MenuBackgroundScene());
-
         }
+
+        Position = -_player.Position;
 
         UpdateChildren(gameTime);
         UpdatePendingAndDestroyedChildren();

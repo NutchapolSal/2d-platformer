@@ -109,9 +109,13 @@ public class TileMap : GameObject
                 var (uTile, vTile) = cornerValueToTileMapping[cornerValue];
 
                 var sourceRectangle = new Rectangle(uTile * tileTexture.Width / 4, vTile * tileTexture.Height / 4, tileTexture.Width / 4, tileTexture.Height / 4);
+                var destinationPos = ScreenPositionO(
+                    new Vector2(u * TILE_SIZE - HALF_TILE_SIZE,
+                    v * TILE_SIZE - HALF_TILE_SIZE)
+                );
                 var destinationRectangle = new Rectangle(
-                    (int)((u * TILE_SIZE - HALF_TILE_SIZE) * GameObject.PIXELS_PER_UNIT),
-                    (int)((v * TILE_SIZE - HALF_TILE_SIZE) * GameObject.PIXELS_PER_UNIT),
+                    (int)destinationPos.X,
+                    (int)destinationPos.Y,
                     (int)(TILE_SIZE * GameObject.PIXELS_PER_UNIT),
                     (int)(TILE_SIZE * GameObject.PIXELS_PER_UNIT));
 

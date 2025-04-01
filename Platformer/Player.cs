@@ -11,8 +11,6 @@ public class Player : GameObject
 {
     private SpriteFont? _debugFont;
     private Texture2D? _texture;
-    private Vector2 _position;
-    private Vector2 _velocity;
     private Vector2 _forcedVelocity;  // Wall jumps, moving obstacles, etc.
     private readonly TileMap _referenceMap;
 
@@ -48,7 +46,7 @@ public class Player : GameObject
     private bool _isOnWall;
     private bool _isOnLeftWall;
     private bool _isOnRightWall;
-    private bool _isPushingWall;  // Use for both _isOnGround and _velocity.Y < 0
+    private bool _isPushingWall;  // Use for both _isOnGround and Velocity.Y < 0
     private bool _lastPushingWall = false;  // For falling -> wallslide transition
 
     private float _jumpStartHeight = 0;
@@ -65,8 +63,8 @@ public class Player : GameObject
     public Player(TileMap referenceMap)
     {
         _referenceMap = referenceMap;
-        _position = new Vector2(5, 0);
-        _velocity = new Vector2(0, 0);
+        Position = new Vector2(5, 0);
+        Velocity = new Vector2(0, 0);
         _isOnGround = false;
     }
 
@@ -78,10 +76,12 @@ public class Player : GameObject
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
+        base.Update(gameTime, parentTranslate);
+
         if (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput && (_isOnGround || _isOnWall))
         {
             _isJumping = true;
-            _jumpStartHeight = _position.Y;
+            _jumpStartHeight = Position.Y;
             _jumpStartTime = gameTime.TotalGameTime.TotalSeconds;
             if (!_isOnGround && _isOnWall)
             {
@@ -147,31 +147,31 @@ public class Player : GameObject
         if (_forcedMoveXTimer > 0)
         {
             _forcedMoveXTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-            _velocity.X = _forcedMoveX;
+            Velocity.X = _forcedMoveX;
         }
         else
         {
-            _velocity.X = _inputVX;
+            Velocity.X = _inputVX;
         }
-        _velocity.Y = _jumpVY + _gravityVY;
+        Velocity.Y = _jumpVY + _gravityVY;
 
-        var length = _velocity.Length() * (float)gameTime.ElapsedGameTime.TotalSeconds;
+        var length = Velocity.Length() * (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (0 == length)
         {
             _isPushingWall = false;
         }
         else // 0 < length
         {
-            var direction = _velocity;
+            var direction = Velocity;
             direction.Normalize();
 
-            var originalPosition = _position;
+            var originalPosition = Position;
             var newPosition = originalPosition + direction * length;
 
-            float newTop = _position.Y + topOffset;
-            float newBottom = _position.Y + bottomOffset;
-            float newLeft = _position.X + leftOffset;
-            float newRight = _position.X + rightOffset;
+            float newTop = Position.Y + topOffset;
+            float newBottom = Position.Y + bottomOffset;
+            float newLeft = Position.X + leftOffset;
+            float newRight = Position.X + rightOffset;
 
             CheckOnWallCollision(
                 new Vector2(newPosition.X, originalPosition.Y),
@@ -184,7 +184,7 @@ public class Player : GameObject
             {
                 if (0 != direction.X)
                 {
-                    _velocity.X = 0;
+                    Velocity.X = 0;
                     _isPushingWall = true;
                 }
 
@@ -207,20 +207,19 @@ public class Player : GameObject
                 if (0 < direction.Y)
                 {
                     newPosition.Y = _referenceMap.TileToWorld(MathF.Ceiling(_referenceMap.WorldToTile(newBottom))) - bottomOffset;
-                    _velocity.Y = 0;
+                    Velocity.Y = 0;
                 }
                 else if (direction.Y < 0)
                 {
                     newPosition.Y = _referenceMap.TileToWorld(MathF.Floor(_referenceMap.WorldToTile(newTop))) - topOffset;
-                    _velocity.Y = 0;
+                    Velocity.Y = 0;
                 }
 
             } // vertical collision resolve
 
-            _position = newPosition;
-            Position = new Vector2(_position.X * GameObject.PIXELS_PER_UNIT, _position.Y * GameObject.PIXELS_PER_UNIT);
+            Position = newPosition;
 
-        } // _velocity.Length > 0
+        } // Velocity.Length > 0
 
     }
 
@@ -286,7 +285,7 @@ public class Player : GameObject
 
         spriteBatch.Draw(
             _texture,
-            Position,
+            ScreenPosition,
             null,
             Color.White,
             0,
@@ -303,6 +302,6 @@ public class Player : GameObject
         stateString += _isOnRightWall ? ">" : " ";
         stateString += _isPushingWall ? "S" : "_";
         stateString += _isJumping ? "J" : "_";
-        spriteBatch.DrawString(_debugFont, stateString, Position, Color.Orange);
+        spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
     }
 }

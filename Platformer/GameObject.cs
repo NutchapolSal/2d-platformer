@@ -12,7 +12,7 @@ public class GameObject
 
     protected Vector2 DrawScale => new(Scale.X * PIXELS_PER_UNIT, Scale.Y * PIXELS_PER_UNIT);
     public Vector2 ParentTranslate { get; set; }
-    public Vector2 Position { get; set; }
+    public Vector2 Position;
     public Vector2 ScreenPosition => (Position * PIXELS_PER_UNIT) + ParentTranslate;
     /// <summary>
     /// calculates location for drawing on screen, with offset on logical position
