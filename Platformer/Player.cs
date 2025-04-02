@@ -149,15 +149,15 @@ public class Player : GameObject
 
         if (Keyboard.GetState().IsKeyDown(Keys.Left))
         {
-            _inputVX = float.Lerp(-INPUT_SPEED, _inputVX, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            _inputVX = float.Lerp(-INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else if (Keyboard.GetState().IsKeyDown(Keys.Right))
         {
-            _inputVX = float.Lerp(INPUT_SPEED, _inputVX, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            _inputVX = float.Lerp(INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else
         {
-            _inputVX = float.Lerp(0, _inputVX, MathF.Pow(INPUT_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            _inputVX = float.Lerp(0, Velocity.X, MathF.Pow(INPUT_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
 
         if (_forcedMoveXTimer > 0)
@@ -319,5 +319,6 @@ public class Player : GameObject
         stateString += _isPushingWall ? "S" : "_";
         stateString += _isJumping ? "J" : "_";
         spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
+        spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
     }
 }
