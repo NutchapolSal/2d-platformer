@@ -76,8 +76,8 @@ public class TileMap : GameObject
         // TODO: remove this later
         if (mouseState.LeftButton == ButtonState.Pressed)
         {
-            var x = (int)(mouseState.X / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
-            var y = (int)(mouseState.Y / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
+            var x = (int)((mouseState.X - ScreenPosition.X) / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
+            var y = (int)((mouseState.Y - ScreenPosition.Y) / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
             if (!_lastMousePressed)
             {
                 _demoPaintAction = GetTile(x, y) == 0;
