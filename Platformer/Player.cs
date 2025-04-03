@@ -24,6 +24,8 @@ public class Player : GameObject
     private const float GRAVITY = 320f;
     private const float MAX_JUMP_HEIGHT = 9f;
     private const float MAX_JUMP_SECONDS = 0.30f;
+    private const float MAX_FALL_GRAVITY = 60f;
+    private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.25f;
 
     // parabolic jump curve
     // https://www.desmos.com/calculator/a4psuiamfm
@@ -156,6 +158,11 @@ public class Player : GameObject
                 _gravityVY *= WALL_SLIDE_GRAVITY_TRANSITION_SUSTAIN;
             }
             _gravityVY += gravity * (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            if (_isPushingWall)
+                _gravityVY = MathF.Min(_gravityVY, MAX_WALL_SLIDE_GRAVITY);
+            else
+                _gravityVY = MathF.Min(_gravityVY, MAX_FALL_GRAVITY);
         }
         else { _gravityVY = 0; }
 
