@@ -33,6 +33,7 @@ public class Player : GameObject
     private const float JUMP_START_VELOCITY = (1 / MAX_JUMP_SECONDS) * 2 * MAX_JUMP_HEIGHT;
     private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
     private const float JUMP_GRACE_TIME = 0.2f;  // AKA coyote time
+    private const float INPUT_JUMP_BUFFER_TIME = 0.1f;
 
     private const float INPUT_SPEED = 30f;
     private const float INPUT_PULL_FACTOR = 0.2f; // smaller = more pull
@@ -64,9 +65,11 @@ public class Player : GameObject
     private double _jumpStartTime = 0;
 
     private bool _lastJumpInput = false;
+    private bool _autoJump = false;  // Whether or not to perform jump without input
 
     private float _jumpVY = 0;
     private float _jumpGraceTimer = 0;
+    private float _autoJumpTimer = 0;
     private float _gravityVY = 0;
     private float _inputVX = 0;
     private float _forcedMoveXTimer = 0;
@@ -91,8 +94,10 @@ public class Player : GameObject
         base.Update(gameTime, parentTranslate);
 
         if (
-            Keyboard.GetState().IsKeyDown(Keys.Space) &&
-            !_lastJumpInput &&
+            (
+                (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput) ||
+                (_autoJump && _autoJumpTimer > 0)
+            ) &&
             (
                 (_isOnGround || _isOnWall) ||  // Normal jump or Wall jump
                 (!_isOnGround && _jumpGraceTimer > 0)  // Jump after leaving the ground
@@ -102,6 +107,8 @@ public class Player : GameObject
             _jumpStartHeight = Position.Y;
             _jumpStartTime = gameTime.TotalGameTime.TotalSeconds;
             _jumpGraceTimer = 0;
+            _autoJump = false;
+            _autoJumpTimer = 0;
             if (!_isOnGround && _isOnWall)
             {
                 _jumpStartTime -= (_isPushingWall) ? WALL_JUMP_PENALTY_SECONDS : 0.0f;
@@ -111,6 +118,24 @@ public class Player : GameObject
                 _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
                 _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
             }
+        }
+
+        if (_autoJumpTimer > 0)
+        {
+            if (_autoJump)
+            {
+                _autoJumpTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (_autoJumpTimer <= 0)
+                    _autoJump = false;
+            }
+            else
+                _autoJumpTimer = 0;
+        }
+
+        if (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput && !_autoJump && !_isOnGround)
+        {
+            _autoJump = true;
+            _autoJumpTimer = INPUT_JUMP_BUFFER_TIME;
         }
 
         if (_isOnGround && !_isJumping)
