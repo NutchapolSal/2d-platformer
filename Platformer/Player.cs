@@ -21,9 +21,9 @@ public class Player : GameObject
     private static readonly float leftOffset = -(_size.X * _origin.X);
     private static readonly float rightOffset = _size.X * (1 - _origin.X);
 
-    private const float GRAVITY = 80f;
+    private const float GRAVITY = 320f;
     private const float MAX_JUMP_HEIGHT = 9f;
-    private const float MAX_JUMP_SECONDS = 0.25f;
+    private const float MAX_JUMP_SECONDS = 0.30f;
 
     // parabolic jump curve
     // https://www.desmos.com/calculator/a4psuiamfm
@@ -32,7 +32,7 @@ public class Player : GameObject
     private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
     private const float JUMP_GRACE_TIME = 0.2f;  // AKA coyote time
 
-    private const float INPUT_SPEED = 20f;
+    private const float INPUT_SPEED = 30f;
     private const float INPUT_PULL_FACTOR = 0.2f; // smaller = more pull
     private const float INPUT_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
 
