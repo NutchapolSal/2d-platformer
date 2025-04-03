@@ -13,12 +13,16 @@ namespace Platformer.Scene;
 
 public class GameScene : AbstractScene
 {
+    private VerticalStackPanel _pauseMenu;
+
     private Desktop? _desktop;
 
     public override Color BackgroundColor => new(49, 54, 56);
 
     private TileMap _tileMap;
     private Player _player;
+    private bool _paused;
+
 
     public GameScene() : base()
     {
@@ -44,7 +48,7 @@ public class GameScene : AbstractScene
             HorizontalAlignment = HorizontalAlignment.Center,
             Padding = new Thickness(20, 10),
         };
-        // resumeBtn.Click += (sender, args) => Unpause();
+        resumeBtn.Click += (sender, args) => { Unpause(); };
 
         Button menuBtn = new()
         {
@@ -54,7 +58,7 @@ public class GameScene : AbstractScene
         };
         menuBtn.Click += (sender, args) => ChangeUpperScene(new MenuBackgroundScene());
 
-        var pauseMenu = new VerticalStackPanel
+        _pauseMenu = new VerticalStackPanel
         {
             Widgets = {
                 resumeBtn,
@@ -62,13 +66,26 @@ public class GameScene : AbstractScene
             },
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 6
+            Spacing = 6,
+            Visible = false,
         };
 
         _desktop = new Desktop
         {
-            Root = pauseMenu
+            Root = _pauseMenu
         };
+    }
+
+    private void Pause()
+    {
+        _paused = true;
+        _pauseMenu.Visible = true;
+    }
+
+    private void Unpause()
+    {
+        _paused = false;
+        _pauseMenu.Visible = false;
     }
 
 
@@ -77,7 +94,7 @@ public class GameScene : AbstractScene
         base.Update(gameTime, parentTranslate);
         if (GoBackTriggered)
         {
-            ChangeUpperScene(new MenuBackgroundScene());
+            if (_paused) { Unpause(); } else { Pause(); }
         }
 
         Position = -_player.Position;
@@ -95,7 +112,7 @@ public class GameScene : AbstractScene
 
     public override Desktop? DrawMyra()
     {
-        return null;
+        return _desktop;
     }
 
 }
