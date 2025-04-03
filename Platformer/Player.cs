@@ -111,7 +111,7 @@ public class Player : GameObject
             }
         }
 
-        if (_isOnGround)
+        if (_isOnGround && !_isJumping)
         {
             _jumpGraceTimer = JUMP_GRACE_TIME;
         }
