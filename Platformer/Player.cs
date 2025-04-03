@@ -30,6 +30,7 @@ public class Player : GameObject
     // the *2 probably has something to do with l'hopital's rule
     private const float JUMP_START_VELOCITY = (1 / MAX_JUMP_SECONDS) * 2 * MAX_JUMP_HEIGHT;
     private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
+    private const float JUMP_GRACE_TIME = 0.2f;  // AKA coyote time
 
     private const float INPUT_SPEED = 20f;
     private const float INPUT_PULL_FACTOR = 0.2f; // smaller = more pull
@@ -63,6 +64,7 @@ public class Player : GameObject
     private bool _lastJumpInput = false;
 
     private float _jumpVY = 0;
+    private float _jumpGraceTimer = 0;
     private float _gravityVY = 0;
     private float _inputVX = 0;
     private float _forcedMoveXTimer = 0;
@@ -86,11 +88,18 @@ public class Player : GameObject
     {
         base.Update(gameTime, parentTranslate);
 
-        if (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput && (_isOnGround || _isOnWall))
+        if (
+            Keyboard.GetState().IsKeyDown(Keys.Space) &&
+            !_lastJumpInput &&
+            (
+                (_isOnGround || _isOnWall) ||  // Normal jump or Wall jump
+                (!_isOnGround && _jumpGraceTimer > 0)  // Jump after leaving the ground
+            ))
         {
             _isJumping = true;
             _jumpStartHeight = Position.Y;
             _jumpStartTime = gameTime.TotalGameTime.TotalSeconds;
+            _jumpGraceTimer = 0;
             if (!_isOnGround && _isOnWall)
             {
                 _jumpStartTime -= (_isPushingWall) ? WALL_JUMP_PENALTY_SECONDS : 0.0f;
@@ -100,6 +109,15 @@ public class Player : GameObject
                 _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
                 _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
             }
+        }
+
+        if (_isOnGround)
+        {
+            _jumpGraceTimer = JUMP_GRACE_TIME;
+        }
+        else if (_jumpGraceTimer > 0)
+        {
+            _jumpGraceTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
         }
 
         if (_isJumping)
