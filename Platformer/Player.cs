@@ -32,7 +32,7 @@ public class Player : GameObject
     // the *2 probably has something to do with l'hopital's rule
     private const float JUMP_START_VELOCITY = (1 / MAX_JUMP_SECONDS) * 2 * MAX_JUMP_HEIGHT;
     private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
-    private const float JUMP_GRACE_TIME = 0.2f;  // AKA coyote time
+    private const float JUMP_GRACE_TIME = 0.1f;  // AKA coyote time
     private const float INPUT_JUMP_BUFFER_TIME = 0.1f;
 
     private const float INPUT_SPEED = 30f;
@@ -49,9 +49,8 @@ public class Player : GameObject
     private const float ON_WALL_CHECK_DIST = 0.5f;
     private const float WALL_JUMP_FORCE_TIME = 0.16f;
     private const float WALL_JUMP_NEUTRAL_REPEL_X = 20f;
-    private const float WALL_JUMP_PUSH_REPEL_BONUS_X = 10f;
-    private const float WALL_JUMP_PENALTY_SECONDS = 0.1f;  // How much time to decrease from normal jumping
-    private const float WALL_JUMP_FORCE_TIME_PENALTY = 0.1f;  // How much time to increase forced velocity
+    private const float WALL_JUMP_PUSH_REPEL_BONUS_X = 20f;
+    private const float WALL_JUMP_FORCE_TIME_PENALTY = 0.01f;  // How much time to increase forced velocity
 
     private bool _isOnGround;
     private bool _isJumping = false;
@@ -96,7 +95,7 @@ public class Player : GameObject
         if (
             (
                 (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput) ||
-                (_autoJump && _autoJumpTimer > 0)
+                (!_isJumping && _autoJump && _autoJumpTimer > 0)
             ) &&
             (
                 (_isOnGround || _isOnWall) ||  // Normal jump or Wall jump
@@ -111,7 +110,6 @@ public class Player : GameObject
             _autoJumpTimer = 0;
             if (!_isOnGround && _isOnWall)
             {
-                _jumpStartTime -= (_isPushingWall) ? WALL_JUMP_PENALTY_SECONDS : 0.0f;
                 _forcedMoveX = WALL_JUMP_NEUTRAL_REPEL_X;
                 _forcedMoveX += (_isPushingWall) ? WALL_JUMP_PUSH_REPEL_BONUS_X : 0.0f;
                 _forcedMoveX *= (_isOnLeftWall) ? 1.0f : -1.0f;
@@ -370,5 +368,6 @@ public class Player : GameObject
         stateString += _isJumping ? "J" : "_";
         spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
         spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
+        spriteBatch.DrawString(_debugFont, _forcedMoveX.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LimeGreen);
     }
 }
