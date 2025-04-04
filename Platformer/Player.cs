@@ -368,6 +368,5 @@ public class Player : GameObject
         stateString += _isJumping ? "J" : "_";
         spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
         spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
-        spriteBatch.DrawString(_debugFont, _forcedMoveX.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LimeGreen);
     }
 }
