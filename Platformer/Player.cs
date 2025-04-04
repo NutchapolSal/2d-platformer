@@ -37,7 +37,7 @@ public class Player : GameObject
 
     private const float INPUT_SPEED = 30f;
     private const float INPUT_PULL_FACTOR = 0.2f; // smaller = more pull
-    private const float INPUT_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
+    private const float INPUT_RELEASE_PULL_FACTOR = 0.4f; // smaller = more pull
 
 
     private const float WALL_SLIDE_GRAVITY = 0.15f * GRAVITY;
@@ -54,6 +54,9 @@ public class Player : GameObject
 
     private bool _isOnGround;
     private bool _isJumping = false;
+    private bool _isRunning = false;
+    private bool _isRunningLeft;
+    private bool _isRunningRight;
     private bool _isOnWall;
     private bool _isOnLeftWall;
     private bool _isOnRightWall;
@@ -73,6 +76,8 @@ public class Player : GameObject
     private float _inputVX = 0;
     private float _forcedMoveXTimer = 0;
     private float _forcedMoveX = 0;
+
+    private String _animation = "";
 
     public Player(TileMap referenceMap)
     {
@@ -197,14 +202,23 @@ public class Player : GameObject
 
         if (Keyboard.GetState().IsKeyDown(Keys.Left))
         {
+            _isRunning = true;
+            _isRunningLeft = true;
+            _isRunningRight = false;
             _inputVX = float.Lerp(-INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else if (Keyboard.GetState().IsKeyDown(Keys.Right))
         {
+            _isRunning = true;
+            _isRunningLeft = false;
+            _isRunningRight = true;
             _inputVX = float.Lerp(INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else
         {
+            _isRunning = false;
+            _isRunningLeft = false;
+            _isRunningRight = false;
             _inputVX = float.Lerp(0, Velocity.X, MathF.Pow(INPUT_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
 
@@ -284,6 +298,22 @@ public class Player : GameObject
             Position = newPosition;
 
         } // Velocity.Length > 0
+
+        // Animation
+        if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= 0.3)
+            _animation = "Standing";
+        else if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > 0.3)
+            _animation = Velocity.X < 0 ? "SkiddingLeft" : "SkiddingRight";
+        else if (_isOnGround && _isRunning && !_isPushingWall)
+            _animation = _isRunningLeft ? "RunningLeft" : "RunningRight";
+        else if (!_isOnGround && _isJumping && !_isPushingWall)
+            _animation = "Jumping";
+        else if (!_isOnGround && !_isJumping && !_isPushingWall)
+            _animation = "Falling";
+        else if (_isOnGround && _isPushingWall)
+            _animation = _isOnLeftWall ? "PushingLeftWall" : "PushingRightWall";
+        else if (!_isOnGround && _isPushingWall)
+            _animation = _isOnLeftWall ? "SlidingLeftWall" : "SlidingRightWall";
 
     }
 
@@ -368,5 +398,6 @@ public class Player : GameObject
         stateString += _isJumping ? "J" : "_";
         spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
         spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
+        spriteBatch.DrawString(_debugFont, _animation, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);
     }
 }
