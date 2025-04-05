@@ -63,7 +63,6 @@ public class Player : GameObject
     private float _jumpStartHeight = 0;
     private double _jumpStartTime = 0;
 
-    private bool _lastJumpInput = false;
     private bool _autoJump = false;  // Whether or not to perform jump without input
 
     private float _jumpVY = 0;
@@ -92,9 +91,12 @@ public class Player : GameObject
     {
         base.Update(gameTime, parentTranslate);
 
+        var actions = Actions.GetState();
+        var justJumped = Actions.GetPressingState().Jump;
+
         if (
             (
-                (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput) ||
+                justJumped ||
                 (!_isJumping && _autoJump && _autoJumpTimer > 0)
             ) &&
             (
@@ -130,7 +132,7 @@ public class Player : GameObject
                 _autoJumpTimer = 0;
         }
 
-        if (Keyboard.GetState().IsKeyDown(Keys.Space) && !_lastJumpInput && !_autoJump && !_isOnGround)
+        if (justJumped && !_autoJump && !_isOnGround)
         {
             _autoJump = true;
             _autoJumpTimer = INPUT_JUMP_BUFFER_TIME;
@@ -160,7 +162,7 @@ public class Player : GameObject
             }
         }
 
-        if (_isJumping && Keyboard.GetState().IsKeyUp(Keys.Space))
+        if (_isJumping && !actions.Jump)
         {
             _isJumping = false;
         }
@@ -193,13 +195,11 @@ public class Player : GameObject
         // and after (_isPushingWall && !_lastPushingWall)
         _lastPushingWall = _isPushingWall;
 
-        _lastJumpInput = Keyboard.GetState().IsKeyDown(Keys.Space);
-
-        if (Keyboard.GetState().IsKeyDown(Keys.Left))
+        if (actions.MoveLeft)
         {
             _inputVX = float.Lerp(-INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
-        else if (Keyboard.GetState().IsKeyDown(Keys.Right))
+        else if (actions.MoveRight)
         {
             _inputVX = float.Lerp(INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
