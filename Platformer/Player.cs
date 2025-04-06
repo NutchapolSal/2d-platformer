@@ -11,6 +11,7 @@ public class Player : GameObject
 {
     private SpriteFont? _debugFont;
     private Texture2D? _texture;
+    private AnimatedSprite? _sprite;
     private Vector2 _forcedVelocity;  // Wall jumps, moving obstacles, etc.
     private readonly TileMap _referenceMap;
 
@@ -26,6 +27,8 @@ public class Player : GameObject
     private const float MAX_JUMP_SECONDS = 0.30f;
     private const float MAX_FALL_GRAVITY = 60f;
     private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.25f;
+
+    private const float SKIDDING_THRESHOLD = 1.25f;  // How slow player must be for skidding animation to stop
 
     // parabolic jump curve
     // https://www.desmos.com/calculator/a4psuiamfm
@@ -65,6 +68,7 @@ public class Player : GameObject
     private double _jumpStartTime = 0;
 
     private bool _autoJump = false;  // Whether or not to perform jump without input
+    private bool _drawFlipped = false;  // Whether player is facing left or right
 
     private float _jumpVY = 0;
     private float _jumpGraceTimer = 0;
@@ -74,7 +78,7 @@ public class Player : GameObject
     private float _forcedMoveXTimer = 0;
     private float _forcedMoveX = 0;
 
-    private String _animation = "";
+    private String _animationName = "";
 
     public Player(TileMap referenceMap)
     {
@@ -87,11 +91,32 @@ public class Player : GameObject
     public override void LoadContent(ContentManager content)
     {
         _texture = content.Load<Texture2D>("Graphics/rect-cornered");
+
+        _sprite = new AnimatedSprite(content.Load<Texture2D>("Graphics/player_spritesheet"), 6, 6);
+        _sprite.DefineAnimation("standing", (0, 0));
+        _sprite.DefineAnimation("picking-up", new[] { (1, 0), (2, 0), (3, 0), (4, 0) }, 0.076f);
+        _sprite.DefineAnimation("standing-hold", (5, 0));
+        _sprite.DefineAnimation("throwing", new[] { (0, 1), (1, 1), (2, 1), (3, 1) }, 0.076f);
+        _sprite.DefineAnimation("jumping-hold", (4, 1));
+        _sprite.DefineAnimation("jumping", (5, 1));
+        _sprite.DefineAnimation("falling-hold", (0, 2));
+        _sprite.DefineAnimation("falling", (1, 2));
+        _sprite.DefineAnimation("skidding-hold", (2, 2));
+        _sprite.DefineAnimation("skidding", (3, 2));
+        _sprite.DefineAnimation("sliding-wall-hold", (4, 2));
+        _sprite.DefineAnimation("sliding-wall", (5, 2));
+        _sprite.DefineAnimation("pushing-wall-hold", (0, 3));
+        _sprite.DefineAnimation("pushing-wall", (1, 3));
+        _sprite.DefineAnimation("running-hold", new[] { (2, 3), (3, 3), (4, 3), (5, 3), (0, 4), (1, 4), (2, 4), (3, 4) }, 0.076f);
+        _sprite.DefineAnimation("running", new[] { (4, 4), (5, 4), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5), (5, 5) }, 0.076f);
+
         _debugFont = content.Load<SpriteFont>("Fonts/JetBrains24");
     }
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
+        Debug.Assert(_sprite != null, "player sprite sheet should be loaded");
+
         base.Update(gameTime, parentTranslate);
 
         var actions = Actions.GetState();
@@ -292,20 +317,25 @@ public class Player : GameObject
         } // Velocity.Length > 0
 
         // Animation
-        if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= 0.3)
-            _animation = Velocity.X < 0 ? "< Standing" : "Standing >";
-        else if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > 0.3)
-            _animation = Velocity.X < 0 ? "< Skidding" : "Skidding >";
+        if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= SKIDDING_THRESHOLD)
+            _animationName = "standing";
+        else if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > SKIDDING_THRESHOLD)
+            _animationName = "skidding";
         else if (_isOnGround && _isRunning && !_isPushingWall)
-            _animation = Velocity.X < 0 ? "< Running" : "Running >";
+            _animationName = "running";
         else if (!_isOnGround && _isJumping && !_isPushingWall)
-            _animation = Velocity.X < 0 ? "< Jumping" : "Jumping >";
+            _animationName = "jumping";
         else if (!_isOnGround && !_isJumping && !_isPushingWall)
-            _animation = Velocity.X < 0 ? "< Falling" : "Falling >";
+            _animationName = "falling";
         else if (_isOnGround && _isPushingWall)
-            _animation = _isOnLeftWall ? "< PushingWall" : "PushingWall >";
+            _animationName = "pushing-wall";
         else if (!_isOnGround && _isPushingWall)
-            _animation = _isOnLeftWall ? "< SlidingWall" : "SlidingWall >";
+            _animationName = "sliding-wall";
+
+        _drawFlipped = Velocity.X < 0 || (_isPushingWall && _isOnLeftWall);
+
+        _sprite.SetAnimation(_animationName);
+        _sprite.Update(gameTime);
 
     }
 
@@ -368,6 +398,7 @@ public class Player : GameObject
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
         Debug.Assert(_texture != null, "_texture should be loaded");
+        Debug.Assert(_sprite != null, "player sprite sheet should be loaded");
 
         spriteBatch.Draw(
             _texture,
@@ -381,6 +412,16 @@ public class Player : GameObject
             SpriteEffects.None,
             0
         );
+        _sprite.Draw(
+            spriteBatch,
+            gameTime,
+            ScreenPosition,
+            Color.White,
+            0,
+            new Vector2(_sprite.CellWidth * _origin.X, _sprite.CellHeight * _origin.Y),
+            new Vector2(1, 1) * 0.25f,
+            _drawFlipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None
+        );
         var stateString = "";
         stateString += _isOnGround ? "G" : "_";
         stateString += _isOnLeftWall ? "<" : " ";
@@ -390,6 +431,6 @@ public class Player : GameObject
         stateString += _isJumping ? "J" : "_";
         spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
         spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
-        spriteBatch.DrawString(_debugFont, _animation, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);
+        spriteBatch.DrawString(_debugFont, _animationName, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);
     }
 }
