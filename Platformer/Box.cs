@@ -20,8 +20,10 @@ public class Box : GameObject
     private const float GRAVITY = 320f;
     private const float MAX_FALL_GRAVITY = 60f;
     private const float ON_WALL_CHECK_DIST = 0.5f;
+    private const float FRICTION_FACTOR = 0.2f;
     private float _gravityVY = 0;
     private bool _isOnGround = false;
+    private bool _isHeld = false;
 
     public Box(TileMap referenceMap)
     {
@@ -34,9 +36,24 @@ public class Box : GameObject
         _texture = content.Load<Texture2D>("Graphics/rect-cornered");
     }
 
+    public void ActivateHold()
+    {
+        _isHeld = true;
+    }
+
+    public void DeactivateHold(Vector2 parentVelocity)
+    {
+        _isHeld = false;
+        Velocity = parentVelocity;
+        _gravityVY = Velocity.Y;
+        _isOnGround = false;
+    }
+
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
         base.Update(gameTime, parentTranslate);
+
+        if (_isHeld) { return; }
 
         if (!_isOnGround)
         {
@@ -44,6 +61,11 @@ public class Box : GameObject
             _gravityVY = MathF.Min(_gravityVY, MAX_FALL_GRAVITY);
         }
         else { _gravityVY = 0; }
+
+        if (_isOnGround)
+        {
+            Velocity.X = float.Lerp(0, Velocity.X, MathF.Pow(FRICTION_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+        }
 
         Velocity.Y = _gravityVY;
 

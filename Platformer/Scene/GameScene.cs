@@ -22,12 +22,13 @@ public class GameScene : AbstractScene
     private TileMap _tileMap;
     private Player _player;
     private bool _paused;
+    private Label _actionsDebugLabel;
 
 
     public GameScene() : base()
     {
         _tileMap = new TileMap();
-        _player = new Player(_tileMap);
+        _player = new Player(_tileMap, FindBox);
         children = [
             _tileMap,
             _player,
@@ -71,9 +72,27 @@ public class GameScene : AbstractScene
             Visible = false,
         };
 
+        _actionsDebugLabel = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Text = "",
+        };
+
+        var mainPanel = new Panel
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Widgets =
+            {
+                _pauseMenu,
+                _actionsDebugLabel
+            }
+        };
+
         _desktop = new Desktop
         {
-            Root = _pauseMenu
+            Root = mainPanel
         };
     }
 
@@ -105,6 +124,19 @@ public class GameScene : AbstractScene
 
     }
 
+    private Box? FindBox()
+    {
+        foreach (var child in children)
+        {
+            if (child is Box box)
+            {
+                return box;
+            }
+        }
+
+        return null;
+    }
+
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
         Debug.Assert(_desktop is not null, "Desktop should be loaded.");
@@ -113,6 +145,7 @@ public class GameScene : AbstractScene
 
     public override Desktop? DrawMyra()
     {
+        _actionsDebugLabel.Text = $"{Actions.GetState()}\n{Actions.GetPressingState()}\n{Actions.GetReleasingState()}";
         return _desktop;
     }
 

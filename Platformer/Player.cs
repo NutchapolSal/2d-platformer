@@ -24,8 +24,8 @@ public class Player : GameObject
     private const float GRAVITY = 320f;
     private const float MAX_JUMP_HEIGHT = 9f;
     private const float MAX_JUMP_SECONDS = 0.30f;
-    private const float MAX_FALL_GRAVITY = 60f;
-    private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.25f;
+    private const float MAX_FALL_GRAVITY = 120f;
+    private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.125f;
 
     // parabolic jump curve
     // https://www.desmos.com/calculator/a4psuiamfm
@@ -52,6 +52,11 @@ public class Player : GameObject
     private const float WALL_JUMP_PUSH_REPEL_BONUS_X = 20f;
     private const float WALL_JUMP_FORCE_TIME_PENALTY = 0.01f;  // How much time to increase forced velocity
 
+    private const float BOX_THROW_VELOCITY = 45f;
+    private const float BOX_THROW_UP_VELOCITY = 40f;
+
+    private bool _throwRightOnNeutral = true;
+
     private bool _isOnGround;
     private bool _isJumping = false;
     private bool _isRunning = false;
@@ -74,14 +79,20 @@ public class Player : GameObject
     private float _forcedMoveXTimer = 0;
     private float _forcedMoveX = 0;
 
+    private Box? _grabbedBox = null;
+
+    public delegate Box? BoxRequestHandler();
+    private readonly BoxRequestHandler _findBox;
+
     private String _animation = "";
 
-    public Player(TileMap referenceMap)
+    public Player(TileMap referenceMap, BoxRequestHandler findBox)
     {
         _referenceMap = referenceMap;
         Position = new Vector2(5, 0);
-        Velocity = new Vector2(0, 0);
         _isOnGround = false;
+
+        _findBox = findBox;
     }
 
     public override void LoadContent(ContentManager content)
@@ -95,11 +106,25 @@ public class Player : GameObject
         base.Update(gameTime, parentTranslate);
 
         var actions = Actions.GetState();
-        var justJumped = Actions.GetPressingState().Jump;
+        var pActions = Actions.GetPressingState();
+        var rActions = Actions.GetReleasingState();
+        var aimVector = new Vector2(
+            (actions.MoveLeft ? -1 : 0) + (actions.MoveRight ? 1 : 0),
+            (actions.Up ? -1 : 0) + (actions.Down ? 1 : 0)
+        );
+        if (aimVector.X != 0 || aimVector.Y != 0)
+        {
+            aimVector.Normalize();
+        }
+        else
+        {
+            aimVector.X = _throwRightOnNeutral ? 1 : -1;
+            aimVector.Y = 0;
+        }
 
         if (
             (
-                justJumped ||
+                pActions.Jump ||
                 (!_isJumping && _autoJump && _autoJumpTimer > 0)
             ) &&
             (
@@ -120,6 +145,7 @@ public class Player : GameObject
                 _forcedMoveX *= (_isOnLeftWall) ? 1.0f : -1.0f;
                 _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
                 _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
+                _throwRightOnNeutral = _isOnLeftWall;
             }
         }
 
@@ -135,7 +161,7 @@ public class Player : GameObject
                 _autoJumpTimer = 0;
         }
 
-        if (justJumped && !_autoJump && !_isOnGround)
+        if (pActions.Jump && !_autoJump && !_isOnGround)
         {
             _autoJump = true;
             _autoJumpTimer = INPUT_JUMP_BUFFER_TIME;
@@ -202,11 +228,13 @@ public class Player : GameObject
         {
             _isRunning = true;
             _inputVX = float.Lerp(-INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            _throwRightOnNeutral = false;
         }
         else if (actions.MoveRight)
         {
             _isRunning = true;
             _inputVX = float.Lerp(INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            _throwRightOnNeutral = true;
         }
         else
         {
@@ -306,6 +334,34 @@ public class Player : GameObject
             _animation = _isOnLeftWall ? "< PushingWall" : "PushingWall >";
         else if (!_isOnGround && _isPushingWall)
             _animation = _isOnLeftWall ? "< SlidingWall" : "SlidingWall >";
+
+        if (pActions.Grab)
+        {
+            var boxFound = _findBox.Invoke();
+            if (boxFound != null)
+            {
+                _grabbedBox = boxFound;
+                _grabbedBox.ActivateHold();
+            }
+        }
+
+        if (actions.Grab && _grabbedBox is Box box)
+        {
+            box.Position = Position;
+            box.Position.Y -= _size.Y;
+        }
+
+        if (rActions.Grab)
+        {
+            if (_grabbedBox != null)
+            {
+                var throwV = aimVector * BOX_THROW_VELOCITY;
+                throwV.Y -= BOX_THROW_UP_VELOCITY;
+                _grabbedBox.DeactivateHold(throwV);
+                _grabbedBox = null;
+            }
+        }
+
 
     }
 

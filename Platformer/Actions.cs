@@ -8,8 +8,23 @@ public struct ActionsState
     public bool Jump;
     public bool MoveLeft;
     public bool MoveRight;
+    public bool Up;
+    public bool Down;
     public bool Grab;
     public bool Back;
+
+    public override readonly string ToString()
+    {
+        var stateString = "";
+        stateString += MoveLeft ? "<" : "_";
+        stateString += MoveRight ? ">" : "_";
+        stateString += Up ? "^" : "_";
+        stateString += Down ? "v" : "_";
+        stateString += Jump ? "J" : "_";
+        stateString += Grab ? "G" : "_";
+        stateString += Back ? "B" : "_";
+        return stateString;
+    }
 }
 
 public static class Actions
@@ -27,6 +42,8 @@ public static class Actions
             Jump = state.IsKeyDown(Keys.Space) || state.IsKeyDown(Keys.C) || state.IsKeyDown(Keys.NumPad0),
             MoveLeft = state.IsKeyDown(Keys.A) || state.IsKeyDown(Keys.Left),
             MoveRight = state.IsKeyDown(Keys.D) || state.IsKeyDown(Keys.Right),
+            Up = state.IsKeyDown(Keys.W) || state.IsKeyDown(Keys.Up),
+            Down = state.IsKeyDown(Keys.S) || state.IsKeyDown(Keys.Down),
             Grab = state.IsKeyDown(Keys.Z) || state.IsKeyDown(Keys.V) || state.IsKeyDown(Keys.NumPad6),
             Back = state.IsKeyDown(Keys.Escape)
         };
@@ -36,16 +53,20 @@ public static class Actions
             Jump = newState.Jump && !_state.Jump,
             MoveLeft = newState.MoveLeft && !_state.MoveLeft,
             MoveRight = newState.MoveRight && !_state.MoveRight,
+            Up = newState.Up && !_state.Up,
+            Down = newState.Down && !_state.Down,
             Grab = newState.Grab && !_state.Grab,
             Back = newState.Back && !_state.Back
         };
         _releasingState = new ActionsState
         {
-            Jump = !_state.Jump && newState.Jump,
-            MoveLeft = !_state.MoveLeft && newState.MoveLeft,
-            MoveRight = !_state.MoveRight && newState.MoveRight,
-            Grab = !_state.Grab && newState.Grab,
-            Back = !_state.Back && newState.Back
+            Jump = !newState.Jump && _state.Jump,
+            MoveLeft = !newState.MoveLeft && _state.MoveLeft,
+            MoveRight = !newState.MoveRight && _state.MoveRight,
+            Up = !newState.Up && _state.Up,
+            Down = !newState.Down && _state.Down,
+            Grab = !newState.Grab && _state.Grab,
+            Back = !newState.Back && _state.Back
         };
 
         _state = newState;
@@ -58,6 +79,11 @@ public static class Actions
     public static ActionsState GetPressingState()
     {
         return _pressingState;
+    }
+
+    public static ActionsState GetReleasingState()
+    {
+        return _releasingState;
     }
 
 
