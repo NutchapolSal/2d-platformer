@@ -55,8 +55,6 @@ public class Player : GameObject
     private bool _isOnGround;
     private bool _isJumping = false;
     private bool _isRunning = false;
-    private bool _isRunningLeft;
-    private bool _isRunningRight;
     private bool _isOnWall;
     private bool _isOnLeftWall;
     private bool _isOnRightWall;
@@ -203,22 +201,16 @@ public class Player : GameObject
         if (Keyboard.GetState().IsKeyDown(Keys.Left))
         {
             _isRunning = true;
-            _isRunningLeft = true;
-            _isRunningRight = false;
             _inputVX = float.Lerp(-INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else if (Keyboard.GetState().IsKeyDown(Keys.Right))
         {
             _isRunning = true;
-            _isRunningLeft = false;
-            _isRunningRight = true;
             _inputVX = float.Lerp(INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
         else
         {
             _isRunning = false;
-            _isRunningLeft = false;
-            _isRunningRight = false;
             _inputVX = float.Lerp(0, Velocity.X, MathF.Pow(INPUT_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
         }
 
@@ -301,19 +293,19 @@ public class Player : GameObject
 
         // Animation
         if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= 0.3)
-            _animation = "Standing";
+            _animation = Velocity.X < 0 ? "< Standing" : "Standing >";
         else if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > 0.3)
-            _animation = Velocity.X < 0 ? "SkiddingLeft" : "SkiddingRight";
+            _animation = Velocity.X < 0 ? "< Skidding" : "Skidding >";
         else if (_isOnGround && _isRunning && !_isPushingWall)
-            _animation = _isRunningLeft ? "RunningLeft" : "RunningRight";
+            _animation = Velocity.X < 0 ? "< Running" : "Running >";
         else if (!_isOnGround && _isJumping && !_isPushingWall)
-            _animation = "Jumping";
+            _animation = Velocity.X < 0 ? "< Jumping" : "Jumping >";
         else if (!_isOnGround && !_isJumping && !_isPushingWall)
-            _animation = "Falling";
+            _animation = Velocity.X < 0 ? "< Falling" : "Falling >";
         else if (_isOnGround && _isPushingWall)
-            _animation = _isOnLeftWall ? "PushingLeftWall" : "PushingRightWall";
+            _animation = _isOnLeftWall ? "< PushingWall" : "PushingWall >";
         else if (!_isOnGround && _isPushingWall)
-            _animation = _isOnLeftWall ? "SlidingLeftWall" : "SlidingRightWall";
+            _animation = _isOnLeftWall ? "< SlidingWall" : "SlidingWall >";
 
     }
 
