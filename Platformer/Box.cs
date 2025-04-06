@@ -18,6 +18,7 @@ public class Box : GameObject
     private readonly TileMap _referenceMap;
 
     private const float GRAVITY = 320f;
+    private const float MAX_FALL_GRAVITY = 60f;
     private const float ON_WALL_CHECK_DIST = 0.5f;
     private float _gravityVY = 0;
     private bool _isOnGround = false;
@@ -40,6 +41,7 @@ public class Box : GameObject
         if (!_isOnGround)
         {
             _gravityVY += GRAVITY * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            _gravityVY = MathF.Min(_gravityVY, MAX_FALL_GRAVITY);
         }
         else { _gravityVY = 0; }
 
