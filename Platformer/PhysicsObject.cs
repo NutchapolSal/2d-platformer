@@ -169,4 +169,21 @@ public class PlatformerObject : GameObject
             0
         );
     }
+
+    public bool CheckObjectCollision(PlatformerObject other)
+    {
+        float top = Position.Y + TopOffset;
+        float bottom = Position.Y + BottomOffset;
+        float left = Position.X + LeftOffset;
+        float right = Position.X + RightOffset;
+
+        float otherTop = other.Position.Y + other.TopOffset;
+        float otherBottom = other.Position.Y + other.BottomOffset;
+        float otherLeft = other.Position.X + other.LeftOffset;
+        float otherRight = other.Position.X + other.RightOffset;
+
+        var yOverlap = top < otherBottom && otherTop < bottom;
+        var xOverlap = left < otherRight && otherLeft < right;
+        return xOverlap && yOverlap;
+    }
 }

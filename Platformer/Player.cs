@@ -290,7 +290,7 @@ public class Player : PlatformerObject
         _sprite.SetAnimation(_animationName);
         _sprite.Update(gameTime);
 
-        if (pActions.Grab)
+        if (actions.Grab && _grabbedBox == null)
         {
             var boxFound = _findBox.Invoke();
             if (boxFound != null)

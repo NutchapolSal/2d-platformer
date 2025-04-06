@@ -130,7 +130,10 @@ public class GameScene : AbstractScene
         {
             if (child is Box box)
             {
-                return box;
+                if (_player.CheckObjectCollision(box))
+                {
+                    return box;
+                }
             }
         }
 
