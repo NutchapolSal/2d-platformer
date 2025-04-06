@@ -113,13 +113,18 @@ public class TileMap : GameObject
                     new Vector2(u * TILE_SIZE - HALF_TILE_SIZE,
                     v * TILE_SIZE - HALF_TILE_SIZE)
                 );
-                var destinationRectangle = new Rectangle(
-                    (int)destinationPos.X,
-                    (int)destinationPos.Y,
-                    (int)(TILE_SIZE * GameObject.PIXELS_PER_UNIT),
-                    (int)(TILE_SIZE * GameObject.PIXELS_PER_UNIT));
 
-                spriteBatch.Draw(tileTexture, destinationRectangle, sourceRectangle, Color.White);
+                spriteBatch.Draw(
+                    tileTexture,
+                    destinationPos,
+                    sourceRectangle,
+                    Color.White,
+                    0f,
+                    Vector2.Zero,
+                    new Vector2(4f / tileTexture.Width, 4f / tileTexture.Height) * TILE_SIZE * GameObject.PIXELS_PER_UNIT,
+                    SpriteEffects.None,
+                    0f
+                );
             }
         }
     }
