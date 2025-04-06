@@ -32,17 +32,8 @@ public abstract class AbstractScene : GameObject
 
     public virtual Color BackgroundColor => Color.RosyBrown;
 
-    private bool _backBtnDown = true;
     /// <summary>
     /// Becomes true for one frame when the back button is pressed.
     /// </summary>
-    protected bool GoBackTriggered { get; private set; }
-    public override void Update(GameTime gameTime, Vector2 parentTranslate)
-    {
-        base.Update(gameTime, parentTranslate);
-        var backBtn = Keyboard.GetState().IsKeyDown(Keys.Escape)
-            || GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed;
-        GoBackTriggered = backBtn && !_backBtnDown;
-        _backBtnDown = backBtn;
-    }
+    protected static bool GoBackTriggered => Actions.GetPressingState().Back;
 }

@@ -54,7 +54,7 @@ public class Game1 : Game
 
     protected override void Update(GameTime gameTime)
     {
-
+        Actions.Update();
         // TODO: Add your update logic here
         _sceneManager.Update(gameTime, _screenCenter);
 

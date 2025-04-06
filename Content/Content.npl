@@ -44,6 +44,12 @@
 			"action": "build",
 			"importer": "OggImporter",
 			"processor": "SoundEffectProcessor"
-		}
+		},
+		"levels":
+		{
+			"path": "levels.ldtk",
+			"recursive": "False",
+			"action": "copy",
+		},
 	}
 }

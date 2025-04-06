@@ -31,6 +31,7 @@ public class GameScene : AbstractScene
         children = [
             _tileMap,
             _player,
+            new Box(_tileMap)
         ];
     }
 
