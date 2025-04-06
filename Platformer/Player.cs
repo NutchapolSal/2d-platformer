@@ -342,7 +342,7 @@ public class Player : PlatformerObject
             Color.White,
             0,
             new Vector2(_sprite.CellWidth * Origin.X, _sprite.CellHeight * Origin.Y),
-            new Vector2(1, 1) * 0.25f,
+            Vector2.One * (1 / 64f) * GameObject.PIXELS_PER_UNIT,
             _drawFlipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None
         );
         var stateString = "";
