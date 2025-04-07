@@ -10,7 +10,7 @@ public class Token : PlatformerObject
     public readonly Guid Guid;
     public Token(TileMap referenceMap, Guid guid) : base(referenceMap)
     {
-        Size = new Vector2(1, 1);
+        Size = new Vector2(1.5f, 1.5f);
         Origin = new Vector2(0.5f, 0.5f);
         Guid = guid;
     }
