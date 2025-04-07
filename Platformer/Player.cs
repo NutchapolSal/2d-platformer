@@ -7,26 +7,17 @@ using Microsoft.Xna.Framework.Input;
 namespace Platformer;
 
 // TODO: make this generally better
-public class Player : GameObject
+public class Player : PlatformerObject
 {
     private SpriteFont? _debugFont;
-    private Texture2D? _texture;
     private AnimatedSprite? _sprite;
     private Vector2 _forcedVelocity;  // Wall jumps, moving obstacles, etc.
-    private readonly TileMap _referenceMap;
-
-    private static Vector2 _size = new(2, 7);
-    private static Vector2 _origin = new(0.5f, 1f);
-    private static readonly float topOffset = -(_size.Y * _origin.Y);
-    private static readonly float bottomOffset = _size.Y * (1 - _origin.Y);
-    private static readonly float leftOffset = -(_size.X * _origin.X);
-    private static readonly float rightOffset = _size.X * (1 - _origin.X);
 
     private const float GRAVITY = 320f;
     private const float MAX_JUMP_HEIGHT = 9f;
     private const float MAX_JUMP_SECONDS = 0.30f;
-    private const float MAX_FALL_GRAVITY = 60f;
-    private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.25f;
+    private const float MAX_FALL_GRAVITY = 120f;
+    private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.125f;
 
     private const float SKIDDING_THRESHOLD = 1.25f;  // How slow player must be for skidding animation to stop
 
@@ -49,19 +40,18 @@ public class Player : GameObject
     // 0.0f - Resets Y velocity to zero
     // 1.0f - Transfer Y velocity from falling state (this only slows the acceleration, not velocity... not good)
     private const float WALL_SLIDE_GRAVITY_TRANSITION_SUSTAIN = 0.1f;
-    private const float ON_WALL_CHECK_DIST = 0.5f;
     private const float WALL_JUMP_FORCE_TIME = 0.16f;
     private const float WALL_JUMP_NEUTRAL_REPEL_X = 20f;
     private const float WALL_JUMP_PUSH_REPEL_BONUS_X = 20f;
     private const float WALL_JUMP_FORCE_TIME_PENALTY = 0.01f;  // How much time to increase forced velocity
 
-    private bool _isOnGround;
+    private const float BOX_THROW_VELOCITY = 45f;
+    private const float BOX_THROW_UP_VELOCITY = 40f;
+
+    private bool _throwRightOnNeutral = true;
+
     private bool _isJumping = false;
     private bool _isRunning = false;
-    private bool _isOnWall;
-    private bool _isOnLeftWall;
-    private bool _isOnRightWall;
-    private bool _isPushingWall;  // Use for both _isOnGround and Velocity.Y < 0
     private bool _lastPushingWall = false;  // For falling -> wallslide transition
 
     private float _jumpStartHeight = 0;
@@ -80,12 +70,22 @@ public class Player : GameObject
 
     private String _animationName = "";
 
-    public Player(TileMap referenceMap)
+    private Box? _grabbedBox = null;
+
+    public delegate Box? BoxRequestHandler();
+    private readonly BoxRequestHandler _findBox;
+
+    private String _animation = "";
+
+    public Player(TileMap referenceMap, BoxRequestHandler findBox) : base(referenceMap)
     {
-        _referenceMap = referenceMap;
+        Size = new(2, 7);
+        Origin = new(0.5f, 1f);
+
         Position = new Vector2(5, 0);
-        Velocity = new Vector2(0, 0);
         _isOnGround = false;
+
+        _findBox = findBox;
     }
 
     public override void LoadContent(ContentManager content)
@@ -120,11 +120,25 @@ public class Player : GameObject
         base.Update(gameTime, parentTranslate);
 
         var actions = Actions.GetState();
-        var justJumped = Actions.GetPressingState().Jump;
+        var pActions = Actions.GetPressingState();
+        var rActions = Actions.GetReleasingState();
+        var aimVector = new Vector2(
+            (actions.MoveLeft ? -1 : 0) + (actions.MoveRight ? 1 : 0),
+            (actions.Up ? -1 : 0) + (actions.Down ? 1 : 0)
+        );
+        if (aimVector.X != 0 || aimVector.Y != 0)
+        {
+            aimVector.Normalize();
+        }
+        else
+        {
+            aimVector.X = _throwRightOnNeutral ? 1 : -1;
+            aimVector.Y = 0;
+        }
 
         if (
             (
-                justJumped ||
+                pActions.Jump ||
                 (!_isJumping && _autoJump && _autoJumpTimer > 0)
             ) &&
             (
@@ -145,6 +159,7 @@ public class Player : GameObject
                 _forcedMoveX *= (_isOnLeftWall) ? 1.0f : -1.0f;
                 _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
                 _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
+                _throwRightOnNeutral = _isOnLeftWall;
             }
         }
 
@@ -160,7 +175,7 @@ public class Player : GameObject
                 _autoJumpTimer = 0;
         }
 
-        if (justJumped && !_autoJump && !_isOnGround)
+        if (pActions.Jump && !_autoJump && !_isOnGround)
         {
             _autoJump = true;
             _autoJumpTimer = INPUT_JUMP_BUFFER_TIME;
@@ -227,11 +242,13 @@ public class Player : GameObject
         {
             _isRunning = true;
             _inputVX = float.Lerp(-INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            _throwRightOnNeutral = false;
         }
         else if (actions.MoveRight)
         {
             _isRunning = true;
             _inputVX = float.Lerp(INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            _throwRightOnNeutral = true;
         }
         else
         {
@@ -250,71 +267,7 @@ public class Player : GameObject
         }
         Velocity.Y = _jumpVY + _gravityVY;
 
-        var length = Velocity.Length() * (float)gameTime.ElapsedGameTime.TotalSeconds;
-        if (0 == length)
-        {
-            _isPushingWall = false;
-        }
-        else // 0 < length
-        {
-            var direction = Velocity;
-            direction.Normalize();
-
-            var originalPosition = Position;
-            var newPosition = originalPosition + direction * length;
-
-            float newTop = Position.Y + topOffset;
-            float newBottom = Position.Y + bottomOffset;
-            float newLeft = Position.X + leftOffset;
-            float newRight = Position.X + rightOffset;
-
-            CheckOnWallCollision(
-                new Vector2(newPosition.X, originalPosition.Y),
-                out _isOnWall,
-                out _isOnLeftWall,
-                out _isOnRightWall
-            );
-            _isPushingWall = false;
-            if (CheckCollision(new Vector2(newPosition.X, originalPosition.Y)))
-            {
-                if (0 != direction.X)
-                {
-                    Velocity.X = 0;
-                    _isPushingWall = true;
-                }
-
-                if (0 < direction.X)
-                {
-                    newPosition.X = _referenceMap.TileToWorld(MathF.Ceiling(_referenceMap.WorldToTile(newRight))) - rightOffset;
-                }
-                else if (direction.X < 0)
-                {
-                    newPosition.X = _referenceMap.TileToWorld(MathF.Floor(_referenceMap.WorldToTile(newLeft))) - leftOffset;
-                }
-            } // horizontal collision resolve
-
-            CheckOnGroundCollision(
-                new Vector2(originalPosition.X, newPosition.Y),
-                out _isOnGround
-            );
-            if (CheckCollision(new Vector2(originalPosition.X, newPosition.Y)))
-            {
-                if (0 < direction.Y)
-                {
-                    newPosition.Y = _referenceMap.TileToWorld(MathF.Ceiling(_referenceMap.WorldToTile(newBottom))) - bottomOffset;
-                    Velocity.Y = 0;
-                }
-                else if (direction.Y < 0)
-                {
-                    newPosition.Y = _referenceMap.TileToWorld(MathF.Floor(_referenceMap.WorldToTile(newTop))) - topOffset;
-                    Velocity.Y = 0;
-                }
-
-            } // vertical collision resolve
-
-            Position = newPosition;
-
-        } // Velocity.Length > 0
+        UpdateVelocity(gameTime);
 
         // Animation
         if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= SKIDDING_THRESHOLD)
@@ -337,62 +290,32 @@ public class Player : GameObject
         _sprite.SetAnimation(_animationName);
         _sprite.Update(gameTime);
 
-    }
-
-    private bool CheckCollision(float top, float bottom, float left, float right)
-    {
-        float topTileFrac = _referenceMap.WorldToTile(top);
-        float bottomTileFrac = _referenceMap.WorldToTile(bottom);
-        float leftTileFrac = _referenceMap.WorldToTile(left);
-        float rightTileFrac = _referenceMap.WorldToTile(right);
-
-        int topTile = (int)MathF.Floor(topTileFrac);
-        int bottomTile = (int)MathF.Ceiling(bottomTileFrac);
-        int leftTile = (int)MathF.Floor(leftTileFrac);
-        int rightTile = (int)MathF.Ceiling(rightTileFrac);
-
-        for (int y = topTile; y < bottomTile; y++)
+        if (actions.Grab && _grabbedBox == null)
         {
-            for (int x = leftTile; x < rightTile; x++)
+            var boxFound = _findBox.Invoke();
+            if (boxFound != null)
             {
-                if (_referenceMap.IsSolid(x, y))
-                {
-                    return true;
-                }
+                _grabbedBox = boxFound;
+                _grabbedBox.ActivateHold();
             }
         }
 
-        return false;
-    }
+        if (actions.Grab && _grabbedBox is Box box)
+        {
+            box.Position = Position;
+            box.Position.Y -= Size.Y;
+        }
 
-    private bool CheckCollision(Vector2 position)
-    {
-        float top = position.Y + topOffset;
-        float bottom = position.Y + bottomOffset;
-        float left = position.X + leftOffset;
-        float right = position.X + rightOffset;
-        return CheckCollision(top, bottom, left, right);
-    }
-
-    private void CheckOnWallCollision(Vector2 position, out bool isOnWall, out bool isOnLeftWall, out bool isOnRightWall)
-    {
-        float top = position.Y + topOffset;
-        float bottom = position.Y + bottomOffset;
-        float left = position.X + leftOffset;
-        float right = position.X + rightOffset;
-        isOnWall = CheckCollision(top, bottom, left - ON_WALL_CHECK_DIST, right + ON_WALL_CHECK_DIST);
-        isOnLeftWall = CheckCollision(top, bottom, left - ON_WALL_CHECK_DIST, position.X);
-        isOnRightWall = CheckCollision(top, bottom, position.X, right + ON_WALL_CHECK_DIST);
-    }
-
-    private void CheckOnGroundCollision(Vector2 position, out bool isOnGround)
-    {
-        float top = position.Y + bottomOffset;
-        // HACK: fix jittery _isOnGround flag that mess with jump inputs
-        float bottom = position.Y + bottomOffset + 0.01f;
-        float left = position.X + leftOffset;
-        float right = position.X + rightOffset;
-        isOnGround = CheckCollision(top, bottom, left, right);
+        if (rActions.Grab)
+        {
+            if (_grabbedBox != null)
+            {
+                var throwV = aimVector * BOX_THROW_VELOCITY;
+                throwV.Y -= BOX_THROW_UP_VELOCITY;
+                _grabbedBox.DeactivateHold(throwV);
+                _grabbedBox = null;
+            }
+        }
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
@@ -406,9 +329,9 @@ public class Player : GameObject
             null,
             Color.White,
             0,
-            new Vector2(_texture.Width * _origin.X, _texture.Height * _origin.Y),
+            new Vector2(_texture.Width * Origin.X, _texture.Height * Origin.Y),
             // Vector2.Zero,
-            new Vector2(1.0f / _texture.Width, 1.0f / _texture.Height) * _size * GameObject.PIXELS_PER_UNIT,
+            new Vector2(1.0f / _texture.Width, 1.0f / _texture.Height) * Size * GameObject.PIXELS_PER_UNIT,
             SpriteEffects.None,
             0
         );
@@ -418,8 +341,8 @@ public class Player : GameObject
             ScreenPosition,
             Color.White,
             0,
-            new Vector2(_sprite.CellWidth * _origin.X, _sprite.CellHeight * _origin.Y),
-            new Vector2(1, 1) * 0.25f,
+            new Vector2(_sprite.CellWidth * Origin.X, _sprite.CellHeight * Origin.Y),
+            Vector2.One * (1 / 64f) * GameObject.PIXELS_PER_UNIT,
             _drawFlipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None
         );
         var stateString = "";

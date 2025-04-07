@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
+using LDtk;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -22,17 +24,36 @@ public class GameScene : AbstractScene
     private TileMap _tileMap;
     private Player _player;
     private bool _paused;
+    private Label _actionsDebugLabel;
+    private WorldData _worldData;
+    private Box? _lastCollidedBox;
 
 
     public GameScene() : base()
     {
-        _tileMap = new TileMap();
-        _player = new Player(_tileMap);
+        LDtkFile data = LDtkFile.FromFile("Content/levels.ldtk");
+        var world = data.LoadSingleWorld();
+        Debug.Assert(world != null, "World should be available.");
+        _worldData = WorldData.FromLDtk(data.Defs, world);
+        _tileMap = new TileMap(_worldData.EntireMap);
+        _tileMap.TopLeftOffset = _worldData.MapTopLeftOffset;
+        _player = new Player(_tileMap, FindBox);
         children = [
             _tileMap,
             _player,
-            new Box(_tileMap)
         ];
+        foreach (var room in _worldData.Rooms)
+        {
+            if (room.Name == "Level_0")
+            {
+                _player.Position = room.PlayerSpawnPosition;
+            }
+
+            foreach (var v in room.Entities)
+            {
+                children.Add(v.Invoke(_tileMap));
+            }
+        }
     }
 
     public override void Initialize(Game game)
@@ -71,9 +92,27 @@ public class GameScene : AbstractScene
             Visible = false,
         };
 
+        _actionsDebugLabel = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Text = "",
+        };
+
+        var mainPanel = new Panel
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Widgets =
+            {
+                _pauseMenu,
+                _actionsDebugLabel
+            }
+        };
+
         _desktop = new Desktop
         {
-            Root = _pauseMenu
+            Root = mainPanel
         };
     }
 
@@ -100,9 +139,38 @@ public class GameScene : AbstractScene
 
         Position = -_player.Position;
 
+        ProcessPlayerCollision();
+
         UpdateChildren(gameTime);
         UpdatePendingAndDestroyedChildren();
 
+    }
+
+    private void ProcessPlayerCollision()
+    {
+        foreach (var child in children)
+        {
+            if (child is Box box && !box.IsHeld)
+            {
+                if (_player.CheckObjectCollision(box))
+                {
+                    _lastCollidedBox = box;
+                }
+            }
+
+            if (child is Token token)
+            {
+                if (_player.CheckObjectCollision(token))
+                {
+                    token.Destroy();
+                }
+            }
+        }
+    }
+
+    private Box? FindBox()
+    {
+        return _lastCollidedBox;
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
@@ -113,6 +181,7 @@ public class GameScene : AbstractScene
 
     public override Desktop? DrawMyra()
     {
+        _actionsDebugLabel.Text = $"{Actions.GetState()}\n{Actions.GetPressingState()}\n{Actions.GetReleasingState()}";
         return _desktop;
     }
 

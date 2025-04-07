@@ -8,7 +8,7 @@ namespace Platformer;
 
 public class GameObject
 {
-    public static readonly float PIXELS_PER_UNIT = 16f;
+    public static float PIXELS_PER_UNIT = 16f;
 
     protected Vector2 DrawScale => new(Scale.X * PIXELS_PER_UNIT, Scale.Y * PIXELS_PER_UNIT);
     public Vector2 ParentTranslate { get; set; }

@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -68,7 +69,7 @@ public class Game1 : Game
         GraphicsDevice.Clear(_sceneManager.GetBackgroundColor());
 
         // TODO: remove PointClamp when high res textures are in
-        _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+        _spriteBatch.Begin();
         _sceneManager.Draw(_spriteBatch, gameTime);
         _spriteBatch.End();
         _sceneManager.DrawMyra()?.Render();
@@ -81,6 +82,8 @@ public class Game1 : Game
         Window.ClientSizeChanged -= Window_ClientSizeChanged;
 
         _screenCenter = new Vector2(Window.ClientBounds.Width / 2, Window.ClientBounds.Height / 2);
+
+        GameObject.PIXELS_PER_UNIT = Math.Min(Window.ClientBounds.Width / 75f, Window.ClientBounds.Height / 50f);
 
         Window.ClientSizeChanged += Window_ClientSizeChanged;
     }
