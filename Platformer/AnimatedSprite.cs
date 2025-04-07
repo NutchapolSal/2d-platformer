@@ -7,17 +7,26 @@ namespace Platformer;
 
 public class AnimatedSprite
 {
+    struct AnimationProps
+    {
+        public List<Rectangle> Rects;
+        public float Duration;
+        public bool IsLooping;
+    }
+
     private Texture2D _spriteSheet;
     private int hFrames, vFrames;
     public readonly int CellWidth, CellHeight;
-    private Dictionary<string, List<Rectangle>> _animation;
-    private Dictionary<string, float> _durationMap;
-    private Dictionary<string, bool> _loopMap;
-    private List<Rectangle>? _currentAnimation;
+    private Dictionary<string, AnimationProps> _animation;
+    private AnimationProps? _currentAnimation;
     private string _currentAnimationName = "";
-    private float _currentDuration;
-    private bool _currentIsLooping;
     private float _elapsedTime;
+    public bool CurrentCanEnd = true;
+    private bool _hasEnded;  // For non-looping animation
+    private int frameIndex;
+
+    public event AnimationFinishedHandler? AnimationFinished;
+    public delegate void AnimationFinishedHandler();
 
     public AnimatedSprite(Texture2D spriteSheet, int hFrames, int vFrames)
     {
@@ -27,8 +36,6 @@ public class AnimatedSprite
         CellWidth = _spriteSheet.Width / hFrames;
         CellHeight = _spriteSheet.Height / vFrames;
         _animation = new();
-        _durationMap = new();
-        _loopMap = new();
     }
 
     private Rectangle _getRectFromAtlas((int X, int Y) atlas)
@@ -38,9 +45,13 @@ public class AnimatedSprite
 
     public void DefineAnimation(string name, (int X, int Y) frameAtlas)
     {
-        _animation.Add(name, new List<Rectangle> { _getRectFromAtlas(frameAtlas) });
-        _durationMap.Add(name, 1);
-        _loopMap.Add(name, false);
+        var props = new AnimationProps()
+        {
+            Rects = new List<Rectangle> { _getRectFromAtlas(frameAtlas) },
+            Duration = 1f,
+            IsLooping = true
+        };
+        _animation.Add(name, props);
     }
 
     public void DefineAnimation(string name, (int X, int Y)[] frameAtlases, float durationPerFrame, bool isLooping = true)
@@ -50,9 +61,13 @@ public class AnimatedSprite
         {
             spriteFrames.Add(_getRectFromAtlas(atlas));
         }
-        _animation.Add(name, spriteFrames);
-        _durationMap.Add(name, durationPerFrame);
-        _loopMap.Add(name, isLooping);
+        var props = new AnimationProps()
+        {
+            Rects = spriteFrames,
+            Duration = durationPerFrame,
+            IsLooping = isLooping
+        };
+        _animation.Add(name, props);
     }
 
     /// Plays instantly
@@ -63,30 +78,46 @@ public class AnimatedSprite
 
         _currentAnimationName = name;
         _currentAnimation = _animation[name];
-        _currentDuration = _durationMap[name];
-        _currentIsLooping = _loopMap[name];
         _elapsedTime = 0;
+        _hasEnded = false;
+        CurrentCanEnd = !_currentAnimation.Value.IsLooping;
     }
 
     public void Update(GameTime gameTime)
     {
+        Debug.Assert(_currentAnimation != null, "Must set animation first (did you enter animation name correctly?)");
+
+        if (_hasEnded) return;
+
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        var rects = _currentAnimation.Value.Rects;
+        var duration = _currentAnimation.Value.Duration;
+        var isLooping = _currentAnimation.Value.IsLooping;
+
         _elapsedTime += deltaTime;
+
+        frameIndex = (int)(_elapsedTime / duration);
+        if (frameIndex >= rects.Count)
+        {
+            if (isLooping)
+                frameIndex = frameIndex % rects.Count;
+            else
+            {
+                frameIndex = rects.Count - 1;
+                if (!_hasEnded)
+                {
+                    _hasEnded = true;
+                    AnimationFinished?.Invoke();
+                }
+            }
+        }
     }
 
     public void Draw(SpriteBatch spriteBatch, GameTime gameTime, Vector2 position, Color color, float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects)
     {
         Debug.Assert(_currentAnimation != null, "Must set animation before drawing (did you enter animation name correctly?)");
 
-        int frameIndex = (int)(_elapsedTime / _currentDuration);
-        if (frameIndex >= _currentAnimation.Count)
-        {
-            if (_currentIsLooping)
-                frameIndex = frameIndex % _currentAnimation.Count;
-            else
-                frameIndex = _currentAnimation.Count - 1;
-        }
-        var sourceRectangle = _currentAnimation[frameIndex];
+        var sourceRectangle = _currentAnimation.Value.Rects[frameIndex];
         spriteBatch.Draw(
             _spriteSheet,
             position,
