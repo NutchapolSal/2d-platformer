@@ -16,7 +16,7 @@ public class Player : PlatformerObject
     private const float GRAVITY = 320f;
     private const float MAX_JUMP_HEIGHT = 9f;
     private const float MAX_JUMP_SECONDS = 0.30f;
-    private const float MAX_FALL_GRAVITY = 120f;
+    private const float MAX_FALL_GRAVITY = JUMP_START_VELOCITY * 1.25f;
     private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.125f;
 
     private const float SKIDDING_THRESHOLD = 1.25f;  // How slow player must be for skidding animation to stop
