@@ -1,4 +1,3 @@
-using System;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -15,6 +14,8 @@ public class TileMap : GameObject
     private readonly int[,] _map;
     public static readonly float TILE_SIZE = 4;
     public static readonly float HALF_TILE_SIZE = TILE_SIZE / 2;
+
+    public Point TopLeftOffset = new(0, 0);
 
     private Texture2D? tileTexture;
     private static readonly XY[] cornerValueToTileMapping =
@@ -37,26 +38,9 @@ public class TileMap : GameObject
         new(2, 1),
     ];
 
-    public TileMap()
+    public TileMap(int[,] map)
     {
-        _map = new int[,]
-        {
-            {0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0},
-            {0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0},
-            {0, 1, 1, 1, 1, 0, 0,1,0,0,0,0,0,0,0},
-            {0, 0, 0, 0, 1, 0, 0,1,0,0,0,0,0,0,0},
-            {0, 0, 0, 0, 1, 0, 0,1,0,0,0,0,0,0,0},
-            {0, 0, 0, 0, 1, 0, 0,1,0,0,0,0,0,0,0},
-            {0, 0, 0, 0, 1, 0, 0,1,0,0,0,0,0,0,0},
-            {0, 0, 0, 0, 1, 0, 0,1,0,0,0,0,0,0,0},
-            {0, 0, 0, 0, 1, 0, 0,1,0,0,0,0,0,0,0},
-            {1, 0, 0, 0, 1, 0, 0,1,0,0,0,0,1,1,1},
-            {1, 0, 0, 0, 1, 0, 0,1,0,0,0,0,0,0,1},
-            {1, 1, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,1},
-            {1, 1, 1, 0, 0, 0, 0,0,0,0,1,1,1,1,1},
-            {1, 1, 1, 1, 1, 1, 1,1,1,1,1,1,1,1,1},
-            {0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0},
-        };
+        _map = map;
     }
 
     public override void LoadContent(ContentManager content)
@@ -110,8 +94,8 @@ public class TileMap : GameObject
 
                 var sourceRectangle = new Rectangle(uTile * tileTexture.Width / 4, vTile * tileTexture.Height / 4, tileTexture.Width / 4, tileTexture.Height / 4);
                 var destinationPos = ScreenPositionO(
-                    new Vector2(u * TILE_SIZE - HALF_TILE_SIZE,
-                    v * TILE_SIZE - HALF_TILE_SIZE)
+                    new Vector2((u + TopLeftOffset.X) * TILE_SIZE - HALF_TILE_SIZE,
+                    (v + TopLeftOffset.Y) * TILE_SIZE - HALF_TILE_SIZE)
                 );
 
                 spriteBatch.Draw(
@@ -160,6 +144,9 @@ public class TileMap : GameObject
 
     public bool IsSolid(int x, int y)
     {
+        x -= TopLeftOffset.X;
+        y -= TopLeftOffset.Y;
+
         return GetTile(x, y) != 0;
     }
 

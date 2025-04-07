@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
+using LDtk;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -23,17 +25,34 @@ public class GameScene : AbstractScene
     private Player _player;
     private bool _paused;
     private Label _actionsDebugLabel;
+    private WorldData _worldData;
 
 
     public GameScene() : base()
     {
-        _tileMap = new TileMap();
+        LDtkFile data = LDtkFile.FromFile("Content/levels.ldtk");
+        var world = data.LoadSingleWorld();
+        Debug.Assert(world != null, "World should be available.");
+        _worldData = WorldData.FromLDtk(data.Defs, world);
+        _tileMap = new TileMap(_worldData.EntireMap);
+        _tileMap.TopLeftOffset = _worldData.MapTopLeftOffset;
         _player = new Player(_tileMap, FindBox);
         children = [
             _tileMap,
             _player,
-            new Box(_tileMap)
         ];
+        foreach (var room in _worldData.Rooms)
+        {
+            if (room.Name == "Level_0")
+            {
+                _player.Position = room.PlayerSpawnPosition;
+            }
+
+            foreach (var v in room.Entities)
+            {
+                children.Add(v.Invoke(_tileMap));
+            }
+        }
     }
 
     public override void Initialize(Game game)
