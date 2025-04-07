@@ -1,13 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Reflection;
 using LDtk;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using Myra.Graphics2D;
 using Myra.Graphics2D.UI;
 
@@ -27,6 +23,8 @@ public class GameScene : AbstractScene
     private Label _actionsDebugLabel;
     private WorldData _worldData;
     private Box? _lastCollidedBox;
+
+    private SoundEffect? _tokenSfx;
 
 
     public GameScene() : base()
@@ -114,6 +112,8 @@ public class GameScene : AbstractScene
         {
             Root = mainPanel
         };
+
+        _tokenSfx = content.Load<SoundEffect>("Audio/Sfx/token");
     }
 
     private void Pause()
@@ -162,6 +162,7 @@ public class GameScene : AbstractScene
             {
                 if (_player.CheckObjectCollision(token))
                 {
+                    _tokenSfx?.Play();
                     token.Destroy();
                 }
             }

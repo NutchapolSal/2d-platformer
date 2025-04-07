@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 namespace Platformer;
 
 // TODO: make this generally better
@@ -13,11 +13,15 @@ public class Player : PlatformerObject
     private AnimatedSprite? _sprite;
     private Vector2 _forcedVelocity;  // Wall jumps, moving obstacles, etc.
 
+    private SoundEffectInstance? _runningSfx;
+    private SoundEffectInstance? _slidingSfx;
+    private SoundEffect? _throwSfx;
+
     private const float GRAVITY = 320f;
     private const float MAX_JUMP_HEIGHT = 9f;
     private const float MAX_JUMP_SECONDS = 0.30f;
     private const float MAX_FALL_GRAVITY = JUMP_START_VELOCITY * 1.25f;
-    private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.125f;
+    private const float MAX_WALL_SLIDE_GRAVITY = MAX_FALL_GRAVITY * 0.25f;
 
     private const float SKIDDING_THRESHOLD = 1.25f;  // How slow player must be for skidding animation to stop
 
@@ -81,9 +85,7 @@ public class Player : PlatformerObject
     {
         Size = new(2, 7);
         Origin = new(0.5f, 1f);
-
         Position = new Vector2(5, 0);
-        _isOnGround = false;
 
         _findBox = findBox;
     }
@@ -111,6 +113,12 @@ public class Player : PlatformerObject
         _sprite.DefineAnimation("running", new[] { (4, 4), (5, 4), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5), (5, 5) }, 0.076f);
 
         _debugFont = content.Load<SpriteFont>("Fonts/JetBrains24");
+
+        _runningSfx = content.Load<SoundEffect>("Audio/Sfx/running").CreateInstance();
+        _runningSfx.IsLooped = true;
+        _slidingSfx = content.Load<SoundEffect>("Audio/Sfx/sliding").CreateInstance();
+        _slidingSfx.IsLooped = true;
+        _throwSfx = content.Load<SoundEffect>("Audio/Sfx/throw");
     }
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
@@ -269,26 +277,31 @@ public class Player : PlatformerObject
 
         UpdateVelocity(gameTime);
 
+        bool standing = (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= SKIDDING_THRESHOLD);
+        bool skidding = (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > SKIDDING_THRESHOLD);
+        bool running = (_isOnGround && _isRunning && !_isPushingWall);
+        bool jumping = (!_isOnGround && _isJumping && !_isPushingWall);
+        bool falling = (!_isOnGround && !_isJumping && !_isPushingWall);
+        bool pushingWall = (_isOnGround && _isPushingWall);
+        bool slidingWall = (!_isOnGround && _isPushingWall);
+
         // Animation
-        if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= SKIDDING_THRESHOLD)
-            _animationName = "standing";
-        else if (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > SKIDDING_THRESHOLD)
-            _animationName = "skidding";
-        else if (_isOnGround && _isRunning && !_isPushingWall)
-            _animationName = "running";
-        else if (!_isOnGround && _isJumping && !_isPushingWall)
-            _animationName = "jumping";
-        else if (!_isOnGround && !_isJumping && !_isPushingWall)
-            _animationName = "falling";
-        else if (_isOnGround && _isPushingWall)
-            _animationName = "pushing-wall";
-        else if (!_isOnGround && _isPushingWall)
-            _animationName = "sliding-wall";
+        if (standing) _animationName = "standing";
+        else if (skidding) _animationName = "skidding";
+        else if (running) _animationName = "running";
+        else if (jumping) _animationName = "jumping";
+        else if (falling) _animationName = "falling";
+        else if (pushingWall) _animationName = "pushing-wall";
+        else if (slidingWall) _animationName = "sliding-wall";
 
         _drawFlipped = Velocity.X < 0 || (_isPushingWall && _isOnLeftWall);
 
         _sprite.SetAnimation(_animationName);
         _sprite.Update(gameTime);
+
+        // Sound
+        if (running) _runningSfx?.Play(); else _runningSfx?.Stop();
+        if (slidingWall || skidding) _slidingSfx?.Play(); else _slidingSfx?.Stop();
 
         if (actions.Grab && _grabbedBox == null)
         {
@@ -314,6 +327,7 @@ public class Player : PlatformerObject
                 throwV.Y -= BOX_THROW_UP_VELOCITY;
                 _grabbedBox.DeactivateHold(throwV);
                 _grabbedBox = null;
+                _throwSfx?.Play();
             }
         }
     }
@@ -352,6 +366,7 @@ public class Player : PlatformerObject
         stateString += _isOnRightWall ? ">" : " ";
         stateString += _isPushingWall ? "S" : "_";
         stateString += _isJumping ? "J" : "_";
+        stateString += _justHitGround ? "g" : "_";
         spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
         spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
         spriteBatch.DrawString(_debugFont, _animationName, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);

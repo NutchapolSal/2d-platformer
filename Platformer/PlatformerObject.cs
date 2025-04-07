@@ -20,6 +20,7 @@ public class PlatformerObject : GameObject
 
     protected const float ON_WALL_CHECK_DIST = 0.5f;
     protected bool _isOnGround = false;
+    protected bool _justHitGround = false;
     protected bool _isOnWall = false;
     protected bool _isOnLeftWall = false;
     protected bool _isOnRightWall = false;
@@ -36,6 +37,7 @@ public class PlatformerObject : GameObject
         if (0 == length)
         {
             _isPushingWall = false;
+            _justHitGround = false;
         }
         else // 0 < length
         {
@@ -75,10 +77,12 @@ public class PlatformerObject : GameObject
                 }
             } // horizontal collision resolve
 
+            bool lastOnGround = _isOnGround;
             CheckOnGroundCollision(
                 new Vector2(originalPosition.X, newPosition.Y),
                 out _isOnGround
             );
+            _justHitGround = _isOnGround && !lastOnGround;
             if (CheckCollision(new Vector2(originalPosition.X, newPosition.Y)))
             {
                 if (0 < direction.Y)
