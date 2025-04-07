@@ -11,7 +11,7 @@ public class Box : PlatformerObject
     private const float MAX_FALL_GRAVITY = 60f;
     private const float FRICTION_FACTOR = 0.2f;
     private float _gravityVY = 0;
-    private bool _isHeld = false;
+    public bool IsHeld { get; private set; } = false;
 
     public Box(TileMap referenceMap) : base(referenceMap)
     {
@@ -28,12 +28,12 @@ public class Box : PlatformerObject
 
     public void ActivateHold()
     {
-        _isHeld = true;
+        IsHeld = true;
     }
 
     public void DeactivateHold(Vector2 parentVelocity)
     {
-        _isHeld = false;
+        IsHeld = false;
         Velocity = parentVelocity;
         _gravityVY = Velocity.Y;
         _isOnGround = false;
@@ -43,7 +43,7 @@ public class Box : PlatformerObject
     {
         base.Update(gameTime, parentTranslate);
 
-        if (_isHeld) { return; }
+        if (IsHeld) { return; }
 
         if (!_isOnGround)
         {

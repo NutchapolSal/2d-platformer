@@ -26,6 +26,7 @@ public class GameScene : AbstractScene
     private bool _paused;
     private Label _actionsDebugLabel;
     private WorldData _worldData;
+    private Box? _lastCollidedBox;
 
 
     public GameScene() : base()
@@ -138,25 +139,38 @@ public class GameScene : AbstractScene
 
         Position = -_player.Position;
 
+        ProcessPlayerCollision();
+
         UpdateChildren(gameTime);
         UpdatePendingAndDestroyedChildren();
 
     }
 
-    private Box? FindBox()
+    private void ProcessPlayerCollision()
     {
         foreach (var child in children)
         {
-            if (child is Box box)
+            if (child is Box box && !box.IsHeld)
             {
                 if (_player.CheckObjectCollision(box))
                 {
-                    return box;
+                    _lastCollidedBox = box;
+                }
+            }
+
+            if (child is Token token)
+            {
+                if (_player.CheckObjectCollision(token))
+                {
+                    token.Destroy();
                 }
             }
         }
+    }
 
-        return null;
+    private Box? FindBox()
+    {
+        return _lastCollidedBox;
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)

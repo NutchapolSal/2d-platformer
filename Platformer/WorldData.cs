@@ -128,6 +128,19 @@ public class WorldData
                                 }
                             );
                         }
+                        else if (entity._Identifier == "Token")
+                        {
+                            room.Entities.Add(
+                                (tileMap) =>
+                                {
+                                    var token = new Token(tileMap, entity.Iid)
+                                    {
+                                        Position = new Vector2(startX + entity._Grid.X, startY + entity._Grid.Y),
+                                    };
+                                    return token;
+                                }
+                            );
+                        }
                     }
                 }
 
