@@ -248,7 +248,6 @@ public class GameScene : AbstractScene
         else
         {
             _targetLookAtPos = _player.Position;
-            // _targetLookAtPos.Y -= 12;
         }
 
         if (_deathTime is TimeSpan dt)
@@ -361,6 +360,7 @@ public class GameScene : AbstractScene
         _actionsDebugLabel.Visible = DebugOptions.SHOW_ACTIONS;
         _actionsDebugLabel.Text = $"{Actions.GetState()}\n{Actions.GetPressingState()}\n{Actions.GetReleasingState()}";
 
+        _roomDebugLabel.Visible = DebugOptions.SHOW_ROOM_DETAILS;
         _roomDebugLabel.Text = "Room: ";
 
         if (_lastInRoom is RoomData r)

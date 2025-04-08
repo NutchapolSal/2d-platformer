@@ -10,6 +10,7 @@ public static class DebugOptions
     public static bool LDTK_MAPPING_HELPERS = ON_DEBUG_BUILDS;
     public static bool SHOW_ACTIONS = ON_DEBUG_BUILDS;
     public static bool SHOW_PLAYER_STATE = ON_DEBUG_BUILDS;
+    public static bool SHOW_ROOM_DETAILS = ON_DEBUG_BUILDS;
 
 }
 
@@ -32,5 +33,11 @@ public class DebugOptionsProxy
     {
         get => DebugOptions.SHOW_PLAYER_STATE;
         set => DebugOptions.SHOW_PLAYER_STATE = value;
+    }
+
+    public bool SHOW_ROOM_DETAILS
+    {
+        get => DebugOptions.SHOW_ROOM_DETAILS;
+        set => DebugOptions.SHOW_ROOM_DETAILS = value;
     }
 }
