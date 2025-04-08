@@ -4,13 +4,17 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+
 namespace Platformer;
 
 // TODO: make this generally better
 public class Player : PlatformerObject
 {
-    private SpriteFont? _debugFont;
+    protected SpriteFont? _debugFont;
     private AnimatedSprite? _sprite;
+    protected Func<ActionsState> _actionStrategy;
+    protected ActionsState actions;
+    private ActionsState _prevActions;
     private Vector2 _forcedVelocity;  // Wall jumps, moving obstacles, etc.
 
     private SoundEffectInstance? _runningSfx;
@@ -28,7 +32,7 @@ public class Player : PlatformerObject
     // parabolic jump curve
     // https://www.desmos.com/calculator/a4psuiamfm
     // the *2 probably has something to do with l'hopital's rule
-    private const float JUMP_START_VELOCITY = (1 / MAX_JUMP_SECONDS) * 2 * MAX_JUMP_HEIGHT;
+    private const float JUMP_START_VELOCITY = 1 / MAX_JUMP_SECONDS * 2 * MAX_JUMP_HEIGHT;
     private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
     private const float JUMP_GRACE_TIME = 0.1f;  // AKA coyote time
     private const float INPUT_JUMP_BUFFER_TIME = 0.1f;
@@ -92,15 +96,15 @@ public class Player : PlatformerObject
     public delegate Box? BoxRequestHandler();
     private readonly BoxRequestHandler _findBox;
 
-    private String _animation = "";
-
-    public Player(TileMap referenceMap, BoxRequestHandler findBox) : base(referenceMap)
+    public Player(TileMap referenceMap, BoxRequestHandler findBox, Func<ActionsState> actionStrategy) : base(referenceMap)
     {
         Size = new(2, 7);
         Origin = new(0.5f, 1f);
         Position = new Vector2(5, 0);
 
         _findBox = findBox;
+        _actionStrategy = actionStrategy;
+        _prevActions = ActionsState.DEFAULT;
     }
 
     public override void LoadContent(ContentManager content)
@@ -140,9 +144,11 @@ public class Player : PlatformerObject
 
         base.Update(gameTime, parentTranslate);
 
-        var actions = Actions.GetState();
-        var pActions = Actions.GetPressingState();
-        var rActions = Actions.GetReleasingState();
+        actions = _actionStrategy.Invoke();
+        var pActions = Actions.ComputePressingState(_prevActions, actions);
+        var rActions = Actions.ComputeReleasingState(_prevActions, actions);
+        _prevActions = actions;
+
         var aimVector = new Vector2(
             (actions.MoveLeft ? -1 : 0) + (actions.MoveRight ? 1 : 0),
             (actions.Up ? -1 : 0) + (actions.Down ? 1 : 0)
@@ -273,7 +279,7 @@ public class Player : PlatformerObject
                 (!_isJumping && _autoJump && _autoJumpTimer > 0)
             ) &&
             (
-                (_isOnGround || _isOnWall) ||  // Normal jump or Wall jump
+                _isOnGround || _isOnWall ||  // Normal jump or Wall jump
                 (!_isOnGround && _jumpGraceTimer > 0)  // Jump after leaving the ground
             )
         )
@@ -340,7 +346,7 @@ public class Player : PlatformerObject
             }
         }
 
-        if (_isJumping && !actions.Jump)
+        if (_isJumping && !this.actions.Jump)
         {
             _isJumping = false;
         }

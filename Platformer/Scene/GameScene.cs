@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using LDtk;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
@@ -65,11 +66,16 @@ public class GameScene : AbstractScene
         {
             TopLeftOffset = _worldData.MapTopLeftOffset
         };
-        _player = new Player(_tileMap, FindBox);
+        _player = new Cameraman(_tileMap, FindBox, Actions.GetState);
         children = [
             _tileMap,
             _player,
         ];
+        if (File.Exists("test.replay"))
+        {
+            var replayPlayer = new ReplayPlayer("test.replay", _tileMap, FindBox);
+            children.Add(replayPlayer);
+        }
         foreach (var room in _worldData.Rooms)
         {
             if (room.Name == "Level_0")
