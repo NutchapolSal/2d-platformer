@@ -22,6 +22,8 @@ public struct ActionsState
         Down = false,
         Grab = false,
         Back = false,
+        DebugRefresh = false,
+        DebugMenu = false,
     };
 
     public readonly byte ToByte()
@@ -33,7 +35,6 @@ public struct ActionsState
         if (Up) b |= 1 << 3;
         if (Down) b |= 1 << 4;
         if (Grab) b |= 1 << 5;
-        if (Back) b |= 1 << 6;
         return b;
     }
 
@@ -47,7 +48,6 @@ public struct ActionsState
             Up = (b & (1 << 3)) != 0,
             Down = (b & (1 << 4)) != 0,
             Grab = (b & (1 << 5)) != 0,
-            Back = (b & (1 << 6)) != 0
         };
     }
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using Microsoft.Xna.Framework;
 
 namespace Platformer;
@@ -17,17 +18,25 @@ public class ReplayPlayer : Player
         startingPosition = new Vector2();
         index = 0;
 
-        using var fs = File.OpenRead(filepath);
-        using var br = new BinaryReader(fs);
-
-        // Read the starting position (Vector2)
-        startingPosition.X = br.ReadSingle(); // reads a float (x)
-        startingPosition.Y = br.ReadSingle(); // reads a float (y)
-
-        // Read the ActionsState bytes
-        while (fs.Position < fs.Length)
+        using (FileStream originalFileStream = new FileStream(filepath, FileMode.Open))
+        using (GZipStream decompressedFileStream = new GZipStream(originalFileStream, CompressionMode.Decompress))
+        using (BinaryReader reader = new BinaryReader(decompressedFileStream))
         {
-            frames.Add(ActionsState.FromByte(br.ReadByte()));
+            startingPosition.X = reader.ReadSingle();
+            startingPosition.Y = reader.ReadSingle();
+
+            try
+            {
+                while (true)
+                {
+                    byte stateByte = reader.ReadByte();
+                    frames.Add(ActionsState.FromByte(stateByte));
+                }
+            }
+            catch (EndOfStreamException)
+            {
+                // Do nothing, we've read the whole file :)
+            }
         }
 
         Position = startingPosition;

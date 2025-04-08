@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using Microsoft.Xna.Framework;
 
 namespace Platformer;
@@ -7,7 +8,7 @@ namespace Platformer;
 public class ReplayRecorder
 {
     private Vector2 startingPosition;
-    private List<ActionsState> frames;
+    private List<byte> frames;
 
     public ReplayRecorder(Vector2 startingPosition)
     {
@@ -17,18 +18,21 @@ public class ReplayRecorder
 
     public void Step(ActionsState state)
     {
-        frames.Add(state);
+        frames.Add(state.ToByte());
     }
 
     public void WriteToFile(string filepath)
     {
-        using var fs = File.OpenWrite(filepath);
-        using var bw = new BinaryWriter(fs);
+        using (FileStream originalFileStream = new FileStream(filepath, FileMode.Create))
+        using (GZipStream compressedFileStream = new GZipStream(originalFileStream, CompressionLevel.SmallestSize))
+        using (BinaryWriter writer = new BinaryWriter(compressedFileStream))
+        {
+            writer.Write(startingPosition.X);
+            writer.Write(startingPosition.Y);
 
-        bw.Write(startingPosition.X);
-        bw.Write(startingPosition.Y);
+            foreach (var _byte in frames)
+                writer.Write(_byte);
+        }
 
-        foreach (var state in frames)
-            bw.Write(state.ToByte());
     }
 }
