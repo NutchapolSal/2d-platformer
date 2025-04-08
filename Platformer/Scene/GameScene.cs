@@ -185,6 +185,7 @@ public class GameScene : AbstractScene
 
     private void ProcessPlayerCollision()
     {
+        _lastCollidedBox = null;
         foreach (var child in children)
         {
             if (child is Box box && !box.IsHeld)
@@ -208,7 +209,9 @@ public class GameScene : AbstractScene
 
     private Box? FindBox()
     {
-        return _lastCollidedBox;
+        var box = _lastCollidedBox;
+        _lastCollidedBox = null;
+        return box;
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
