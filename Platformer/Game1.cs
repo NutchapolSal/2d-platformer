@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using Platformer.Scene;
 
 namespace Platformer;
@@ -24,7 +23,9 @@ public class Game1 : Game
             // change framerate to vsync
             SynchronizeWithVerticalRetrace = false
         };
-        IsFixedTimeStep = false;
+        // IsFixedTimeStep = false;
+        IsFixedTimeStep = true;
+        TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 120.0);
 
         _sceneManager = new SceneManager(this, new GameScene());
 

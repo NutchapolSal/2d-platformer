@@ -4,13 +4,17 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+
 namespace Platformer;
 
 // TODO: make this generally better
 public class Player : PlatformerObject
 {
-    private SpriteFont? _debugFont;
+    protected SpriteFont? _debugFont;
     private AnimatedSprite? _sprite;
+    protected Func<ActionsState> _actionStrategy;
+    protected ActionsState currentActions;
+    private ActionsState _prevActions;
     private Vector2 _forcedVelocity;  // Wall jumps, moving obstacles, etc.
 
     private SoundEffectInstance? _runningSfx;
@@ -28,7 +32,7 @@ public class Player : PlatformerObject
     // parabolic jump curve
     // https://www.desmos.com/calculator/a4psuiamfm
     // the *2 probably has something to do with l'hopital's rule
-    private const float JUMP_START_VELOCITY = (1 / MAX_JUMP_SECONDS) * 2 * MAX_JUMP_HEIGHT;
+    private const float JUMP_START_VELOCITY = 1 / MAX_JUMP_SECONDS * 2 * MAX_JUMP_HEIGHT;
     private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
     private const float JUMP_GRACE_TIME = 0.1f;  // AKA coyote time
     private const float INPUT_JUMP_BUFFER_TIME = 0.1f;
@@ -79,15 +83,15 @@ public class Player : PlatformerObject
     public delegate Box? BoxRequestHandler();
     private readonly BoxRequestHandler _findBox;
 
-    private String _animation = "";
-
-    public Player(TileMap referenceMap, BoxRequestHandler findBox) : base(referenceMap)
+    public Player(TileMap referenceMap, BoxRequestHandler findBox, Func<ActionsState> actionStrategy) : base(referenceMap)
     {
         Size = new(2, 7);
         Origin = new(0.5f, 1f);
         Position = new Vector2(5, 0);
 
         _findBox = findBox;
+        _actionStrategy = actionStrategy;
+        _prevActions = ActionsState.DEFAULT;
     }
 
     public override void LoadContent(ContentManager content)
@@ -127,12 +131,14 @@ public class Player : PlatformerObject
 
         base.Update(gameTime, parentTranslate);
 
-        var actions = Actions.GetState();
-        var pActions = Actions.GetPressingState();
-        var rActions = Actions.GetReleasingState();
+        currentActions = _actionStrategy.Invoke();
+        var pActions = Actions.ComputePressingState(_prevActions, currentActions);
+        var rActions = Actions.ComputeReleasingState(_prevActions, currentActions);
+        _prevActions = currentActions;
+
         var aimVector = new Vector2(
-            (actions.MoveLeft ? -1 : 0) + (actions.MoveRight ? 1 : 0),
-            (actions.Up ? -1 : 0) + (actions.Down ? 1 : 0)
+            (currentActions.MoveLeft ? -1 : 0) + (currentActions.MoveRight ? 1 : 0),
+            (currentActions.Up ? -1 : 0) + (currentActions.Down ? 1 : 0)
         );
         if (aimVector.X != 0 || aimVector.Y != 0)
         {
@@ -150,7 +156,7 @@ public class Player : PlatformerObject
                 (!_isJumping && _autoJump && _autoJumpTimer > 0)
             ) &&
             (
-                (_isOnGround || _isOnWall) ||  // Normal jump or Wall jump
+                _isOnGround || _isOnWall ||  // Normal jump or Wall jump
                 (!_isOnGround && _jumpGraceTimer > 0)  // Jump after leaving the ground
             ))
         {
@@ -163,10 +169,10 @@ public class Player : PlatformerObject
             if (!_isOnGround && _isOnWall)
             {
                 _forcedMoveX = WALL_JUMP_NEUTRAL_REPEL_X;
-                _forcedMoveX += (_isPushingWall) ? WALL_JUMP_PUSH_REPEL_BONUS_X : 0.0f;
-                _forcedMoveX *= (_isOnLeftWall) ? 1.0f : -1.0f;
+                _forcedMoveX += _isPushingWall ? WALL_JUMP_PUSH_REPEL_BONUS_X : 0.0f;
+                _forcedMoveX *= _isOnLeftWall ? 1.0f : -1.0f;
                 _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
-                _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
+                _forcedMoveXTimer += _isPushingWall ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
                 _throwRightOnNeutral = _isOnLeftWall;
             }
         }
@@ -213,7 +219,7 @@ public class Player : PlatformerObject
             }
         }
 
-        if (_isJumping && !actions.Jump)
+        if (_isJumping && !currentActions.Jump)
         {
             _isJumping = false;
         }
@@ -246,13 +252,13 @@ public class Player : PlatformerObject
         // and after (_isPushingWall && !_lastPushingWall)
         _lastPushingWall = _isPushingWall;
 
-        if (actions.MoveLeft)
+        if (currentActions.MoveLeft)
         {
             _isRunning = true;
             _inputVX = float.Lerp(-INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
             _throwRightOnNeutral = false;
         }
-        else if (actions.MoveRight)
+        else if (currentActions.MoveRight)
         {
             _isRunning = true;
             _inputVX = float.Lerp(INPUT_SPEED, Velocity.X, MathF.Pow(INPUT_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
@@ -277,13 +283,13 @@ public class Player : PlatformerObject
 
         UpdateVelocity(gameTime);
 
-        bool standing = (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= SKIDDING_THRESHOLD);
-        bool skidding = (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > SKIDDING_THRESHOLD);
-        bool running = (_isOnGround && _isRunning && !_isPushingWall);
-        bool jumping = (!_isOnGround && _isJumping && !_isPushingWall);
-        bool falling = (!_isOnGround && !_isJumping && !_isPushingWall);
-        bool pushingWall = (_isOnGround && _isPushingWall);
-        bool slidingWall = (!_isOnGround && _isPushingWall);
+        bool standing = _isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= SKIDDING_THRESHOLD;
+        bool skidding = _isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) > SKIDDING_THRESHOLD;
+        bool running = _isOnGround && _isRunning && !_isPushingWall;
+        bool jumping = !_isOnGround && _isJumping && !_isPushingWall;
+        bool falling = !_isOnGround && !_isJumping && !_isPushingWall;
+        bool pushingWall = _isOnGround && _isPushingWall;
+        bool slidingWall = !_isOnGround && _isPushingWall;
 
         // Animation
         if (standing) _animationName = "standing";
@@ -303,7 +309,7 @@ public class Player : PlatformerObject
         if (running) _runningSfx?.Play(); else _runningSfx?.Stop();
         if (slidingWall || skidding) _slidingSfx?.Play(); else _slidingSfx?.Stop();
 
-        if (actions.Grab && _grabbedBox == null)
+        if (currentActions.Grab && _grabbedBox == null)
         {
             var boxFound = _findBox.Invoke();
             if (boxFound != null)
@@ -313,7 +319,7 @@ public class Player : PlatformerObject
             }
         }
 
-        if (actions.Grab && _grabbedBox is Box box)
+        if (currentActions.Grab && _grabbedBox is Box box)
         {
             box.Position = Position;
             box.Position.Y -= Size.Y;
@@ -368,7 +374,8 @@ public class Player : PlatformerObject
         stateString += _isJumping ? "J" : "_";
         stateString += _justHitGround ? "g" : "_";
         spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
-        spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
+        // spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
+        spriteBatch.DrawString(_debugFont, Position.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
         spriteBatch.DrawString(_debugFont, _animationName, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);
     }
 }
