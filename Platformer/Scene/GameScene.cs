@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using Myra.Graphics2D;
+using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
 
 namespace Platformer.Scene;
@@ -26,10 +27,29 @@ public class GameScene : AbstractScene
 
     private SoundEffect? _tokenSfx;
 
+    private Widget? _debugMenu;
+
 
     public GameScene() : base()
     {
-        LDtkFile data = LDtkFile.FromFile("Content/levels.ldtk");
+        LDtkFile data;
+        if (!DebugOptions.LDTK_MAPPING_HELPERS)
+        {
+            data = LDtkFile.FromFile("Content/levels.ldtk");
+        }
+        else
+        {
+            var cd = new System.IO.DirectoryInfo(System.IO.Directory.GetCurrentDirectory());
+
+            while (cd != null && cd.Name != "2d-platformer")
+            {
+                cd = cd.Parent;
+            }
+            Debug.Assert(cd != null, "2d-platformer directory should be found.");
+            var ldtkPath = System.IO.Path.Combine(cd.FullName, "Content", "levels.ldtk");
+            Debug.Assert(System.IO.File.Exists(ldtkPath), "LDtk file should exist.");
+            data = LDtkFile.FromFile(ldtkPath);
+        }
         var world = data.LoadSingleWorld();
         Debug.Assert(world != null, "World should be available.");
         _worldData = WorldData.FromLDtk(data.Defs, world);
@@ -51,6 +71,10 @@ public class GameScene : AbstractScene
             {
                 children.Add(v.Invoke(_tileMap));
             }
+        }
+        if (DebugOptions.LDTK_MAPPING_HELPERS && _worldData.HelperPlayerSpawnPosition is Vector2 pos)
+        {
+            _player.Position = pos;
         }
     }
 
@@ -97,6 +121,8 @@ public class GameScene : AbstractScene
             Text = "",
         };
 
+        _debugMenu = DebugMenu.CreateDebugMenu();
+
         var mainPanel = new Panel
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -104,7 +130,8 @@ public class GameScene : AbstractScene
             Widgets =
             {
                 _pauseMenu,
-                _actionsDebugLabel
+                _actionsDebugLabel,
+                _debugMenu
             }
         };
 
@@ -135,6 +162,16 @@ public class GameScene : AbstractScene
         if (GoBackTriggered)
         {
             if (_paused) { Unpause(); } else { Pause(); }
+        }
+        if (DebugOptions.LDTK_MAPPING_HELPERS && Actions.GetPressingState().DebugRefresh)
+        {
+            ChangeScene(new GameScene());
+            return;
+        }
+        if (Actions.GetPressingState().DebugMenu)
+        {
+            Debug.Assert(_debugMenu is not null, "Debug menu should be loaded.");
+            _debugMenu.Visible = !_debugMenu.Visible;
         }
 
         Position = -_player.Position;
@@ -182,6 +219,7 @@ public class GameScene : AbstractScene
 
     public override Desktop? DrawMyra()
     {
+        _actionsDebugLabel.Visible = DebugOptions.SHOW_ACTIONS;
         _actionsDebugLabel.Text = $"{Actions.GetState()}\n{Actions.GetPressingState()}\n{Actions.GetReleasingState()}";
         return _desktop;
     }

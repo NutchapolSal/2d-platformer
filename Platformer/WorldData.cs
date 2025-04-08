@@ -36,6 +36,7 @@ public class WorldData
     public int[,] EntireMap { get; private set; }
     public Point MapTopLeftOffset { get; private set; }
     public List<RoomData> Rooms;
+    public Vector2? HelperPlayerSpawnPosition;
 
     public WorldData(int[,] map, Point mapTopLeftOffset, List<RoomData> rooms)
     {
@@ -73,18 +74,21 @@ public class WorldData
 
         var map = new int[totalHeight, totalWidth];
         var rooms = new List<RoomData>();
+        Vector2? helperPlayerSpawnPosition = null;
 
         foreach (var level in world.Levels)
         {
-            var startX = level.Position.X / LDTK_PX_PER_TILE;
-            var startY = level.Position.Y / LDTK_PX_PER_TILE;
-            var endX = startX + level.Size.X / LDTK_PX_PER_TILE;
-            var endY = startY + level.Size.Y / LDTK_PX_PER_TILE;
+            var startXTile = level.Position.X / LDTK_PX_PER_TILE;
+            var startYTile = level.Position.Y / LDTK_PX_PER_TILE;
+            var endXTile = startXTile + level.Size.X / LDTK_PX_PER_TILE;
+            var endYTile = startYTile + level.Size.Y / LDTK_PX_PER_TILE;
+            var startXUnits = level.Position.X / LDTK_PX_PER_UNIT;
+            var startYUnits = level.Position.Y / LDTK_PX_PER_UNIT;
 
             var room = new RoomData(level.Identifier)
             {
-                Position = new Vector2(startX, startY),
-                BottomRight = new Vector2(endX, endY)
+                Position = new Vector2(startXTile, startYTile),
+                BottomRight = new Vector2(endXTile, endYTile)
             };
 
             Debug.Assert(level.LayerInstances != null, "LayerInstances should not be null");
@@ -101,7 +105,7 @@ public class WorldData
                         var y = i / layer._CWid;
                         var x = i % layer._CWid;
 
-                        map[startY + y - mapTopLeftOffset.Y, startX + x - mapTopLeftOffset.X] = v;
+                        map[startYTile + y - mapTopLeftOffset.Y, startXTile + x - mapTopLeftOffset.X] = v;
                     }
                 }
 
@@ -113,7 +117,11 @@ public class WorldData
                     {
                         if (entity._Identifier == "PlayerSpawn")
                         {
-                            room.PlayerSpawnPosition = new Vector2(startX + entity._Grid.X, startY + entity._Grid.Y);
+                            room.PlayerSpawnPosition = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y);
+                        }
+                        else if (entity._Identifier == "HelperPlayerSpawn")
+                        {
+                            helperPlayerSpawnPosition = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y);
                         }
                         else if (entity._Identifier == "Box")
                         {
@@ -122,7 +130,7 @@ public class WorldData
                                 {
                                     var box = new Box(tileMap)
                                     {
-                                        Position = new Vector2(startX + entity._Grid.X, startY + entity._Grid.Y),
+                                        Position = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y),
                                     };
                                     return box;
                                 }
@@ -135,7 +143,7 @@ public class WorldData
                                 {
                                     var token = new Token(tileMap, entity.Iid)
                                     {
-                                        Position = new Vector2(startX + entity._Grid.X, startY + entity._Grid.Y),
+                                        Position = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y),
                                     };
                                     return token;
                                 }
@@ -149,6 +157,9 @@ public class WorldData
             rooms.Add(room);
         }
 
-        return new WorldData(map, mapTopLeftOffset, rooms);
+        return new WorldData(map, mapTopLeftOffset, rooms)
+        {
+            HelperPlayerSpawnPosition = helperPlayerSpawnPosition
+        };
     }
 }

@@ -359,16 +359,19 @@ public class Player : PlatformerObject
             Vector2.One * (1 / 64f) * GameObject.PIXELS_PER_UNIT,
             _drawFlipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None
         );
-        var stateString = "";
-        stateString += _isOnGround ? "G" : "_";
-        stateString += _isOnLeftWall ? "<" : " ";
-        stateString += _isOnWall ? "W" : "_";
-        stateString += _isOnRightWall ? ">" : " ";
-        stateString += _isPushingWall ? "S" : "_";
-        stateString += _isJumping ? "J" : "_";
-        stateString += _justHitGround ? "g" : "_";
-        spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
-        spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
-        spriteBatch.DrawString(_debugFont, _animationName, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);
+        if (DebugOptions.SHOW_PLAYER_STATE)
+        {
+            var stateString = "";
+            stateString += _isOnGround ? "G" : "_";
+            stateString += _isOnLeftWall ? "<" : " ";
+            stateString += _isOnWall ? "W" : "_";
+            stateString += _isOnRightWall ? ">" : " ";
+            stateString += _isPushingWall ? "S" : "_";
+            stateString += _isJumping ? "J" : "_";
+            stateString += _justHitGround ? "g" : "_";
+            spriteBatch.DrawString(_debugFont, stateString, ScreenPosition, Color.Orange);
+            spriteBatch.DrawString(_debugFont, Velocity.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 32), Color.LightPink);
+            spriteBatch.DrawString(_debugFont, _animationName, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);
+        }
     }
 }
