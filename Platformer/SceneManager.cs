@@ -10,6 +10,7 @@ namespace Platformer;
 public class SceneManager
 {
     private readonly Game _game;
+    private bool _justChangedScene;
     public AbstractScene CurrentScene { get; private set; }
     public event SceneChangedHandler? UpperSceneChanged;
 
@@ -33,6 +34,7 @@ public class SceneManager
 
         CurrentScene.Initialize(_game);
         CurrentScene.LoadContent(_game.Content);
+        _justChangedScene = true;
     }
 
     private void ChangeUpperScene(AbstractScene newScene)
@@ -54,11 +56,13 @@ public class SceneManager
 
     public void Update(GameTime gameTime, Vector2 parentTranslate)
     {
+        _justChangedScene = false;
         CurrentScene.Update(gameTime, parentTranslate);
     }
 
     public void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
+        if (_justChangedScene) return;
         CurrentScene.Draw(spriteBatch, gameTime);
     }
 

@@ -34,7 +34,7 @@ public class Cameraman : Player
         }
         if (isRecording)
         {
-            record?.Step(currentActions);
+            record?.Step(actions);
         }
         recordKeyDown = newKeyDown;
 
