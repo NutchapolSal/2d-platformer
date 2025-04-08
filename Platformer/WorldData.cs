@@ -84,11 +84,13 @@ public class WorldData
             var endYTile = startYTile + level.Size.Y / LDTK_PX_PER_TILE;
             var startXUnits = level.Position.X / LDTK_PX_PER_UNIT;
             var startYUnits = level.Position.Y / LDTK_PX_PER_UNIT;
+            var endXUnits = startXUnits + level.Size.X / LDTK_PX_PER_UNIT;
+            var endYUnits = startYUnits + level.Size.Y / LDTK_PX_PER_UNIT;
 
             var room = new RoomData(level.Identifier)
             {
-                Position = new Vector2(startXTile, startYTile),
-                BottomRight = new Vector2(endXTile, endYTile)
+                Position = new Vector2(startXUnits, startYUnits),
+                BottomRight = new Vector2(endXUnits, endYUnits)
             };
 
             Debug.Assert(level.LayerInstances != null, "LayerInstances should not be null");

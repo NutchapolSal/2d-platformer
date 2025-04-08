@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using LDtk;
 using Microsoft.Xna.Framework;
@@ -12,6 +13,7 @@ namespace Platformer.Scene;
 
 public class GameScene : AbstractScene
 {
+    private const float CAMERA_PULL_FACTOR = 0.1f;
     private VerticalStackPanel _pauseMenu;
 
     private Desktop? _desktop;
@@ -28,6 +30,8 @@ public class GameScene : AbstractScene
     private SoundEffect? _tokenSfx;
 
     private Widget? _debugMenu;
+    private RoomData? _currentRoom;
+    private Vector2 _targetLookAtPos;
 
 
     public GameScene() : base()
@@ -174,7 +178,7 @@ public class GameScene : AbstractScene
             _debugMenu.Visible = !_debugMenu.Visible;
         }
 
-        Position = -_player.Position;
+        Position = Vector2.Lerp(-_targetLookAtPos, Position, MathF.Pow(CAMERA_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
 
         ProcessPlayerCollision();
 
@@ -204,6 +208,30 @@ public class GameScene : AbstractScene
                     token.Destroy();
                 }
             }
+        }
+
+        _currentRoom = null;
+        foreach (var room in _worldData.Rooms)
+        {
+            if (_player.CheckPositionInsideAABB(
+                room.Position.Y,
+                room.BottomRight.Y,
+                room.Position.X,
+                room.BottomRight.X
+            ))
+            {
+                _currentRoom = room;
+                break;
+            }
+        }
+        if (_currentRoom is RoomData r)
+        {
+            var targetCenter = (r.Position + r.BottomRight) / 2;
+            _targetLookAtPos = targetCenter;
+        }
+        else
+        {
+            _targetLookAtPos = _player.Position;
         }
     }
 

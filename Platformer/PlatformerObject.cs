@@ -52,14 +52,14 @@ public class PlatformerObject : GameObject
             float newLeft = Position.X + LeftOffset;
             float newRight = Position.X + RightOffset;
 
-            CheckOnWallCollision(
+            CheckOnTileMapWallCollision(
                 new Vector2(newPosition.X, originalPosition.Y),
                 out _isOnWall,
                 out _isOnLeftWall,
                 out _isOnRightWall
             );
             _isPushingWall = false;
-            if (CheckCollision(new Vector2(newPosition.X, originalPosition.Y)))
+            if (CheckTileMapCollision(new Vector2(newPosition.X, originalPosition.Y)))
             {
                 if (0 != direction.X)
                 {
@@ -78,12 +78,12 @@ public class PlatformerObject : GameObject
             } // horizontal collision resolve
 
             bool lastOnGround = _isOnGround;
-            CheckOnGroundCollision(
+            CheckOnTileMapGroundCollision(
                 new Vector2(originalPosition.X, newPosition.Y),
                 out _isOnGround
             );
             _justHitGround = _isOnGround && !lastOnGround;
-            if (CheckCollision(new Vector2(originalPosition.X, newPosition.Y)))
+            if (CheckTileMapCollision(new Vector2(originalPosition.X, newPosition.Y)))
             {
                 if (0 < direction.Y)
                 {
@@ -103,7 +103,7 @@ public class PlatformerObject : GameObject
         } // Velocity.Length > 0
     }
 
-    protected bool CheckCollision(float top, float bottom, float left, float right)
+    protected bool CheckTileMapCollision(float top, float bottom, float left, float right)
     {
         float topTileFrac = _referenceMap.WorldToTile(top);
         float bottomTileFrac = _referenceMap.WorldToTile(bottom);
@@ -128,34 +128,34 @@ public class PlatformerObject : GameObject
 
         return false;
     }
-    protected bool CheckCollision(Vector2 position)
+    protected bool CheckTileMapCollision(Vector2 position)
     {
         float top = position.Y + TopOffset;
         float bottom = position.Y + BottomOffset;
         float left = position.X + LeftOffset;
         float right = position.X + RightOffset;
-        return CheckCollision(top, bottom, left, right);
+        return CheckTileMapCollision(top, bottom, left, right);
     }
 
-    protected void CheckOnWallCollision(Vector2 position, out bool isOnWall, out bool isOnLeftWall, out bool isOnRightWall)
+    protected void CheckOnTileMapWallCollision(Vector2 position, out bool isOnWall, out bool isOnLeftWall, out bool isOnRightWall)
     {
         float top = position.Y + TopOffset;
         float bottom = position.Y + BottomOffset;
         float left = position.X + LeftOffset;
         float right = position.X + RightOffset;
-        isOnWall = CheckCollision(top, bottom, left - ON_WALL_CHECK_DIST, right + ON_WALL_CHECK_DIST);
-        isOnLeftWall = CheckCollision(top, bottom, left - ON_WALL_CHECK_DIST, position.X);
-        isOnRightWall = CheckCollision(top, bottom, position.X, right + ON_WALL_CHECK_DIST);
+        isOnWall = CheckTileMapCollision(top, bottom, left - ON_WALL_CHECK_DIST, right + ON_WALL_CHECK_DIST);
+        isOnLeftWall = CheckTileMapCollision(top, bottom, left - ON_WALL_CHECK_DIST, position.X);
+        isOnRightWall = CheckTileMapCollision(top, bottom, position.X, right + ON_WALL_CHECK_DIST);
     }
 
-    protected void CheckOnGroundCollision(Vector2 position, out bool isOnGround)
+    protected void CheckOnTileMapGroundCollision(Vector2 position, out bool isOnGround)
     {
         float top = position.Y + BottomOffset;
         // HACK: fix jittery _isOnGround flag that mess with jump inputs
         float bottom = position.Y + BottomOffset + 0.01f;
         float left = position.X + LeftOffset;
         float right = position.X + RightOffset;
-        isOnGround = CheckCollision(top, bottom, left, right);
+        isOnGround = CheckTileMapCollision(top, bottom, left, right);
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
@@ -189,5 +189,37 @@ public class PlatformerObject : GameObject
         var yOverlap = top < otherBottom && otherTop < bottom;
         var xOverlap = left < otherRight && otherLeft < right;
         return xOverlap && yOverlap;
+    }
+
+    public bool CheckAABBCollision(float top, float bottom, float left, float right)
+    {
+        float thisTop = Position.Y + TopOffset;
+        float thisBottom = Position.Y + BottomOffset;
+        float thisLeft = Position.X + LeftOffset;
+        float thisRight = Position.X + RightOffset;
+
+        var yOverlap = thisTop < bottom && top < thisBottom;
+        var xOverlap = thisLeft < right && left < thisRight;
+        return xOverlap && yOverlap;
+    }
+
+    public bool CheckAABBCoversEntirely(float top, float bottom, float left, float right)
+    {
+        float thisTop = Position.Y + TopOffset;
+        float thisBottom = Position.Y + BottomOffset;
+        float thisLeft = Position.X + LeftOffset;
+        float thisRight = Position.X + RightOffset;
+
+        var yCovers = thisTop <= bottom && thisBottom <= bottom &&
+                          top <= thisTop && top <= thisBottom;
+        var xCovers = thisLeft <= right && thisRight <= right &&
+                            left <= thisLeft && left <= thisRight;
+        return xCovers && yCovers;
+    }
+
+    public bool CheckPositionInsideAABB(float top, float bottom, float left, float right)
+    {
+        return top < Position.Y && Position.Y < bottom &&
+               left < Position.X && Position.X < right;
     }
 }
