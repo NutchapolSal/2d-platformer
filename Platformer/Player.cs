@@ -144,103 +144,8 @@ public class Player : PlatformerObject
             aimVector.Y = 0;
         }
 
-        if (
-            (
-                pActions.Jump ||
-                (!_isJumping && _autoJump && _autoJumpTimer > 0)
-            ) &&
-            (
-                (_isOnGround || _isOnWall) ||  // Normal jump or Wall jump
-                (!_isOnGround && _jumpGraceTimer > 0)  // Jump after leaving the ground
-            ))
-        {
-            _isJumping = true;
-            _jumpStartHeight = Position.Y;
-            _jumpStartTime = gameTime.TotalGameTime.TotalSeconds;
-            _jumpGraceTimer = 0;
-            _autoJump = false;
-            _autoJumpTimer = 0;
-            if (!_isOnGround && _isOnWall)
-            {
-                _forcedMoveX = WALL_JUMP_NEUTRAL_REPEL_X;
-                _forcedMoveX += (_isPushingWall) ? WALL_JUMP_PUSH_REPEL_BONUS_X : 0.0f;
-                _forcedMoveX *= (_isOnLeftWall) ? 1.0f : -1.0f;
-                _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
-                _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
-                _throwRightOnNeutral = _isOnLeftWall;
-            }
-        }
-
-        if (_autoJumpTimer > 0)
-        {
-            if (_autoJump)
-            {
-                _autoJumpTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-                if (_autoJumpTimer <= 0)
-                    _autoJump = false;
-            }
-            else
-                _autoJumpTimer = 0;
-        }
-
-        if (pActions.Jump && !_autoJump && !_isOnGround)
-        {
-            _autoJump = true;
-            _autoJumpTimer = INPUT_JUMP_BUFFER_TIME;
-        }
-
-        if (_isOnGround && !_isJumping)
-        {
-            _jumpGraceTimer = JUMP_GRACE_TIME;
-        }
-        else if (_jumpGraceTimer > 0)
-        {
-            _jumpGraceTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-        }
-
-        if (_isJumping)
-        {
-            var timeSinceJump = gameTime.TotalGameTime.TotalSeconds - _jumpStartTime;
-            if (MAX_JUMP_SECONDS < timeSinceJump)
-            {
-                _isJumping = false;
-                _jumpVY = 0;
-            }
-            else
-            {
-                var remainingJumpTime = MAX_JUMP_SECONDS - timeSinceJump;
-                _jumpVY = -JUMP_START_VELOCITY * (float)(remainingJumpTime / MAX_JUMP_SECONDS);
-            }
-        }
-
-        if (_isJumping && !actions.Jump)
-        {
-            _isJumping = false;
-        }
-        if (!_isJumping && _jumpVY != 0)
-        {
-            _jumpVY = float.Lerp(0, _jumpVY, MathF.Pow(JUMP_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
-            if (float.Abs(_jumpVY) < 0.1f)
-            {
-                _jumpVY = 0;
-            }
-        }
-
-        if (!_isOnGround && !_isJumping)
-        {
-            var gravity = _isPushingWall ? WALL_SLIDE_GRAVITY : GRAVITY;
-            if (_isPushingWall && !_lastPushingWall)  // First frame of pushing
-            {
-                _gravityVY *= WALL_SLIDE_GRAVITY_TRANSITION_SUSTAIN;
-            }
-            _gravityVY += gravity * (float)gameTime.ElapsedGameTime.TotalSeconds;
-
-            if (_isPushingWall)
-                _gravityVY = MathF.Min(_gravityVY, MAX_WALL_SLIDE_GRAVITY);
-            else
-                _gravityVY = MathF.Min(_gravityVY, MAX_FALL_GRAVITY);
-        }
-        else { _gravityVY = 0; }
+        ProcessJump(gameTime, actions, pActions);
+        ProcessGravity(gameTime);
 
         // This line must be called before _isPushingWall = true.
         // and after (_isPushingWall && !_lastPushingWall)
@@ -331,6 +236,113 @@ public class Player : PlatformerObject
             }
         }
     }
+
+    private void ProcessJump(GameTime gameTime, ActionsState actions, ActionsState pActions)
+    {
+        if (
+                    (
+                        pActions.Jump ||
+                        (!_isJumping && _autoJump && _autoJumpTimer > 0)
+                    ) &&
+            (
+                (_isOnGround || _isOnWall) ||  // Normal jump or Wall jump
+                (!_isOnGround && _jumpGraceTimer > 0)  // Jump after leaving the ground
+            )
+        )
+        {
+            _isJumping = true;
+            _jumpStartHeight = Position.Y;
+            _jumpStartTime = gameTime.TotalGameTime.TotalSeconds;
+            _jumpGraceTimer = 0;
+            _autoJump = false;
+            _autoJumpTimer = 0;
+            if (!_isOnGround && _isOnWall)
+            {
+                _forcedMoveX = WALL_JUMP_NEUTRAL_REPEL_X;
+                _forcedMoveX += (_isPushingWall) ? WALL_JUMP_PUSH_REPEL_BONUS_X : 0.0f;
+                _forcedMoveX *= (_isOnLeftWall) ? 1.0f : -1.0f;
+                _forcedMoveXTimer = WALL_JUMP_FORCE_TIME;
+                _forcedMoveXTimer += (_isPushingWall) ? WALL_JUMP_FORCE_TIME_PENALTY : 0.0f;
+                _throwRightOnNeutral = _isOnLeftWall;
+            }
+        }
+
+        if (_autoJumpTimer > 0)
+        {
+            if (_autoJump)
+            {
+                _autoJumpTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (_autoJumpTimer <= 0)
+                    _autoJump = false;
+            }
+            else
+                _autoJumpTimer = 0;
+        }
+
+        if (pActions.Jump && !_autoJump && !_isOnGround)
+        {
+            _autoJump = true;
+            _autoJumpTimer = INPUT_JUMP_BUFFER_TIME;
+        }
+
+        if (_isOnGround && !_isJumping)
+        {
+            _jumpGraceTimer = JUMP_GRACE_TIME;
+        }
+        else if (_jumpGraceTimer > 0)
+        {
+            _jumpGraceTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+        }
+
+        if (_isJumping)
+        {
+            var timeSinceJump = gameTime.TotalGameTime.TotalSeconds - _jumpStartTime;
+            if (MAX_JUMP_SECONDS < timeSinceJump)
+            {
+                _isJumping = false;
+                _jumpVY = 0;
+            }
+            else
+            {
+                var remainingJumpTime = MAX_JUMP_SECONDS - timeSinceJump;
+                _jumpVY = -JUMP_START_VELOCITY * (float)(remainingJumpTime / MAX_JUMP_SECONDS);
+            }
+        }
+
+        if (_isJumping && !actions.Jump)
+        {
+            _isJumping = false;
+        }
+        if (!_isJumping && _jumpVY != 0)
+        {
+            _jumpVY = float.Lerp(0, _jumpVY, MathF.Pow(JUMP_RELEASE_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+            if (float.Abs(_jumpVY) < 0.1f)
+            {
+                _jumpVY = 0;
+            }
+        }
+    }
+
+    private void ProcessGravity(GameTime gameTime)
+    {
+        if (!_isOnGround && !_isJumping && !(_isGrabbingWall && 0 < _wallGrabStamina))
+        {
+            var gravity = _isPushingWall ? WALL_SLIDE_GRAVITY : GRAVITY;
+            if (_isPushingWall && !_lastPushingWall)  // First frame of pushing
+            {
+                _gravityVY *= WALL_SLIDE_GRAVITY_TRANSITION_SUSTAIN;
+            }
+            _gravityVY += gravity * (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            if (_isPushingWall)
+                _gravityVY = MathF.Min(_gravityVY, MAX_WALL_SLIDE_GRAVITY);
+            else
+                _gravityVY = MathF.Min(_gravityVY, MAX_FALL_GRAVITY);
+        }
+        else { _gravityVY = 0; }
+    }
+
+
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
