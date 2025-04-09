@@ -18,8 +18,8 @@ public class Player : PlatformerObject
     protected ActionsState actions;
     private ActionsState _prevActions;
 
-    private SoundEffectInstance? _runningSfx;
-    private SoundEffectInstance? _slidingSfx;
+    protected SoundEffectInstance? _runningSfx;
+    protected SoundEffectInstance? _slidingSfx;
     private SoundEffect? _throwSfx;
 
     private const float GRAVITY = 320f;
@@ -102,6 +102,8 @@ public class Player : PlatformerObject
     private readonly BoxRequestHandler _findBox;
     public bool Dead { private set; get; }
     private readonly List<Player> _previousStatesDebug = [];
+
+    protected float _alpha = 1f;
 
     public Player(TileMap referenceMap, BoxRequestHandler findBox, Func<ActionsState> actionStrategy) : base(referenceMap)
     {
@@ -541,7 +543,7 @@ public class Player : PlatformerObject
             spriteBatch,
             gameTime,
             ScreenPosition,
-            Color.White,
+            Color.White * _alpha,
             0,
             new Vector2(_sprite.CellWidth * Origin.X, _sprite.CellHeight * Origin.Y),
             Vector2.One * (1 / 64f) * GameObject.PIXELS_PER_UNIT,

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
 
 namespace Platformer;
 
@@ -14,6 +16,7 @@ public class ReplayPlayer : Player
     public ReplayPlayer(string filepath, TileMap referenceMap, BoxRequestHandler findBox)
         : base(referenceMap, findBox, () => ActionsState.DEFAULT)
     {
+        _alpha = 0.5f;
         frames = [];
         startingPosition = new Vector2();
         index = 0;
@@ -42,6 +45,17 @@ public class ReplayPlayer : Player
         Position = startingPosition;
         _actionStrategy = GetNextActionsState;
     }
+
+    public override void LoadContent(ContentManager content)
+    {
+        base.LoadContent(content);
+
+        Debug.Assert(_runningSfx != null, "Running sound effect should be loaded");
+        Debug.Assert(_slidingSfx != null, "Sliding sound effect should be loaded");
+        _runningSfx.Volume = 0.25f;
+        _slidingSfx.Volume = 0.25f;
+    }
+
 
     public ActionsState GetNextActionsState()
     {
