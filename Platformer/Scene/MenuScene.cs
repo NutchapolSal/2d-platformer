@@ -27,13 +27,20 @@ public class MenuScene : AbstractScene
         base.LoadContent(content);
 
         Button startBtn = new()
-
         {
             Content = new Label { Text = "Start" },
             HorizontalAlignment = HorizontalAlignment.Center,
             Padding = new Thickness(40, 20),
         };
         startBtn.Click += (sender, args) => ChangeUpperScene(new GameScene());
+
+        Button optionsBtn = new()
+        {
+            Content = new Label { Text = "Options" },
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Padding = new Thickness(20, 10),
+        };
+        optionsBtn.Click += (sender, args) => ChangeScene(new OptionsScene());
 
         var creditsBtn = new Button
         {
@@ -59,6 +66,7 @@ public class MenuScene : AbstractScene
             Widgets =
             {
                 startBtn,
+                optionsBtn,
                 creditsBtn,
                 quitBtn,
             },

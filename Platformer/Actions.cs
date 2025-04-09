@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Microsoft.Xna.Framework.Input;
 namespace Platformer;
 
@@ -71,29 +73,113 @@ public struct ActionsState
     }
 }
 
+public class ActionScheme
+{
+    public enum Schemes
+    {
+        WASD,
+        ArrowKeys,
+        WASDNumPad
+    }
+    public Keys[] Jump = [];
+    public Keys[] MoveLeft = [];
+    public Keys[] MoveRight = [];
+    public Keys[] Up = [];
+    public Keys[] Down = [];
+    public Keys[] Grab = [];
+    public Keys[] Back = [Keys.Escape];
+    public Keys[] DebugRefresh = [Keys.F5];
+    public Keys[] DebugMenu = [Keys.F3];
+    public Keys[] DebugRecordGhost = [Keys.R];
+
+    public static ActionScheme CreateWASD()
+    {
+        return new ActionScheme
+        {
+            MoveLeft = [Keys.A],
+            MoveRight = [Keys.D],
+            Up = [Keys.W],
+            Down = [Keys.S],
+            Jump = [Keys.Space],
+            Grab = [Keys.Z, Keys.V, Keys.NumPad6, Keys.LeftShift],
+        };
+    }
+
+    public static ActionScheme CreateArrowKeys()
+    {
+        return new ActionScheme
+        {
+            MoveLeft = [Keys.Left],
+            MoveRight = [Keys.Right],
+            Up = [Keys.Up],
+            Down = [Keys.Down],
+            Jump = [Keys.C],
+            Grab = [Keys.Z, Keys.V],
+        };
+    }
+
+    public static ActionScheme CreateWASDNumPad()
+    {
+        return new ActionScheme
+        {
+            MoveLeft = [Keys.A],
+            MoveRight = [Keys.D],
+            Up = [Keys.W],
+            Down = [Keys.S],
+            Jump = [Keys.NumPad0],
+            Grab = [Keys.NumPad6],
+            Back = [Keys.Escape],
+        };
+    }
+
+    public ActionsState Process()
+    {
+        var state = new ActionsState
+        {
+            Jump = Jump.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            MoveLeft = MoveLeft.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            MoveRight = MoveRight.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            Up = Up.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            Down = Down.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            Grab = Grab.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            Back = Back.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            DebugRefresh = DebugRefresh.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            DebugMenu = DebugMenu.Any(key => Keyboard.GetState().IsKeyDown(key)),
+            DebugRecordGhost = DebugRecordGhost.Any(key => Keyboard.GetState().IsKeyDown(key))
+        };
+        return state;
+    }
+}
+
 public static class Actions
 {
     private static ActionsState _state;
     private static ActionsState _pressingState;
     private static ActionsState _releasingState;
 
+    private static ActionScheme _scheme = ActionScheme.CreateWASD();
+
+    public static void SetScheme(ActionScheme scheme)
+    {
+        _scheme = scheme;
+    }
+
+    public static void SetScheme(ActionScheme.Schemes v)
+    {
+        _scheme = v switch
+        {
+            ActionScheme.Schemes.WASD => ActionScheme.CreateWASD(),
+            ActionScheme.Schemes.ArrowKeys => ActionScheme.CreateArrowKeys(),
+            ActionScheme.Schemes.WASDNumPad => ActionScheme.CreateWASDNumPad(),
+            _ => throw new ArgumentOutOfRangeException(nameof(v), v, null)
+        };
+    }
+
     public static void Update()
     {
         KeyboardState state = Keyboard.GetState();
 
-        var newState = new ActionsState
-        {
-            Jump = state.IsKeyDown(Keys.Space) || state.IsKeyDown(Keys.C) || state.IsKeyDown(Keys.NumPad0),
-            MoveLeft = state.IsKeyDown(Keys.A) || state.IsKeyDown(Keys.Left),
-            MoveRight = state.IsKeyDown(Keys.D) || state.IsKeyDown(Keys.Right),
-            Up = state.IsKeyDown(Keys.W) || state.IsKeyDown(Keys.Up),
-            Down = state.IsKeyDown(Keys.S) || state.IsKeyDown(Keys.Down),
-            Grab = state.IsKeyDown(Keys.Z) || state.IsKeyDown(Keys.V) || state.IsKeyDown(Keys.NumPad6),
-            Back = state.IsKeyDown(Keys.Escape),
-            DebugRefresh = state.IsKeyDown(Keys.F5),
-            DebugMenu = state.IsKeyDown(Keys.F3),
-            DebugRecordGhost = state.IsKeyDown(Keys.R)
-        };
+        var newState = _scheme.Process();
 
         _pressingState = ComputePressingState(_state, newState);
         _releasingState = ComputeReleasingState(_state, newState);

@@ -43,6 +43,8 @@ public class Game1 : Game
         IsMouseVisible = true;
         Window.AllowUserResizing = true;
         Window.ClientSizeChanged += Window_ClientSizeChanged;
+
+        Actions.SetScheme(_saveData.GetControlScheme());
     }
 
     protected override void Initialize()

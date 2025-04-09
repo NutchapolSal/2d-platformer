@@ -61,7 +61,7 @@ public class SaveData
         stmt.ExecuteNonQuery();
     }
 
-    private void Migrate()
+    private int GetDBUserVersion()
     {
         var command = db.CreateCommand();
 
@@ -77,12 +77,41 @@ public class SaveData
             {
                 throw new Exception("Failed to read user_version");
             }
-            var version = versionReader.GetInt32(0);
-
-            if (version == 1) return;
+            return versionReader.GetInt32(0);
         }
-        ;
+    }
 
+    private void Migrate()
+    {
+
+        var command = db.CreateCommand();
+
+        while (true)
+        {
+            var dbVersion = GetDBUserVersion();
+            switch (dbVersion)
+            {
+                case 0:
+                    MigrateV0(command);
+                    break;
+                case 1:
+                    MigrateV1(command);
+                    break;
+                default:
+                    // No migration needed
+                    goto exit_loop;
+            }
+            command.CommandText =
+            $"""
+            PRAGMA user_version = {dbVersion + 1}
+            """;
+            command.ExecuteNonQuery();
+        }
+    exit_loop:;
+    }
+
+    private static void MigrateV0(SqliteCommand command)
+    {
         command.CommandText =
             """
             CREATE TABLE "SaveData" (
@@ -101,10 +130,18 @@ public class SaveData
             )
             """;
         command.ExecuteNonQuery();
+    }
 
+    private static void MigrateV1(SqliteCommand command)
+    {
         command.CommandText =
             """
-            PRAGMA user_version = 1
+            CREATE TABLE "ControlScheme" (
+                "saveId" INTEGER,
+                "controlScheme" INTEGER NOT NULL,
+                PRIMARY KEY ("saveId"),
+                FOREIGN KEY ("saveId") REFERENCES "SaveData" ("saveId")
+            )
             """;
         command.ExecuteNonQuery();
     }
@@ -164,5 +201,38 @@ public class SaveData
         _checkTokenCollectedStmt.Parameters.AddWithValue("@tokenId", tokenId.ToString());
         var count = (long)_checkTokenCollectedStmt.ExecuteScalar()!;
         return count > 0;
+    }
+
+    public void SetControlScheme(ActionScheme.Schemes s)
+    {
+        var stmt = new SqliteCommand(
+            """
+            INSERT INTO "ControlScheme" ("saveId", "controlScheme")
+            VALUES (@saveId, @scheme)
+            ON CONFLICT("saveId") DO UPDATE SET "controlScheme" = @scheme
+            """,
+            db
+        );
+        stmt.Parameters.AddWithValue("@saveId", SaveId);
+        stmt.Parameters.AddWithValue("@scheme", (int)s);
+        stmt.ExecuteNonQuery();
+    }
+
+    public ActionScheme.Schemes GetControlScheme()
+    {
+        var stmt = new SqliteCommand(
+            """
+            SELECT "controlScheme" FROM "ControlScheme"
+            WHERE "saveId" = @saveId
+            """,
+            db
+        );
+        stmt.Parameters.AddWithValue("@saveId", SaveId);
+        var result = stmt.ExecuteScalar();
+        if (result == null)
+        {
+            return ActionScheme.Schemes.WASD;
+        }
+        return (ActionScheme.Schemes)(int)(long)result;
     }
 }
