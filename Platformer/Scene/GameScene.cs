@@ -262,10 +262,11 @@ public class GameScene : AbstractScene
 
     private void ProcessPlayerCurrentRoomAndVoid(GameTime gameTime)
     {
-        if (_lastInRoom is not RoomData lir)
+        if (_lastInRoom is null)
         {
             var room = FindPlayerRoomByPos();
             if (room is not null) { _lastInRoom = room; }
+            return;
         }
         else
         {
