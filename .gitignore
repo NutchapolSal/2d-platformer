@@ -104,3 +104,5 @@ _*
 
 # Visual Studio performance profiler
 *.diagsession
+
+**/backups/**/*.ldtk
