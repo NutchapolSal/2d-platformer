@@ -48,32 +48,9 @@ public class TileMap : GameObject
         tileTexture = content.Load<Texture2D>("Graphics/tileset-test");
     }
 
-    private bool _demoPaintAction = false;
-    private bool _lastMousePressed = false;
-
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
         base.Update(gameTime, parentTranslate);
-
-        MouseState mouseState = Mouse.GetState();
-
-        // TODO: remove this later
-        if (mouseState.LeftButton == ButtonState.Pressed)
-        {
-            var x = (int)((mouseState.X - ScreenPosition.X) / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
-            var y = (int)((mouseState.Y - ScreenPosition.Y) / (TILE_SIZE * GameObject.PIXELS_PER_UNIT));
-            if (!_lastMousePressed)
-            {
-                _demoPaintAction = GetTile(x, y) == 0;
-            }
-
-            if (0 <= x && x < _map.GetLength(1) && 0 <= y && y < _map.GetLength(0))
-            {
-                _map[y, x] = _demoPaintAction ? 1 : 0;
-            }
-        }
-
-        _lastMousePressed = mouseState.LeftButton == ButtonState.Pressed;
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
