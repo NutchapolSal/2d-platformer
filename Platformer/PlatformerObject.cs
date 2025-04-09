@@ -96,11 +96,11 @@ public class PlatformerObject : GameObject
 
             bool lastOnGround = _isOnGround;
             CheckOnTileMapGroundCollision(
-                new Vector2(originalPosition.X, newPosition.Y),
+                new Vector2(newPosition.X, newPosition.Y),
                 out _isOnGround
             );
             _justHitGround = _isOnGround && !lastOnGround;
-            if (CheckTileMapCollision(new Vector2(originalPosition.X, newPosition.Y)))
+            if (CheckTileMapCollision(new Vector2(newPosition.X, newPosition.Y)))
             {
                 if (0 < direction.Y)
                 {
