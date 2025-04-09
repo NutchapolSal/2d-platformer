@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -10,6 +11,7 @@ namespace Platformer;
 public class TileMap : GameObject
 {
     private readonly int[,] _map;
+    private readonly Dictionary<Point, int> _voidRenderRules = [];
     public static readonly float TILE_SIZE = 4;
     public static readonly float HALF_TILE_SIZE = TILE_SIZE / 2;
 
@@ -20,6 +22,22 @@ public class TileMap : GameObject
     public TileMap(int[,] map)
     {
         _map = map;
+
+        for (var x = 0; x < map.GetLength(1); x++)
+        {
+            _voidRenderRules.Add(new Point { X = x, Y = -1 }, map[0, x]);
+            _voidRenderRules.Add(new Point { X = x, Y = map.GetLength(0) }, map[map.GetLength(0) - 1, x]);
+        }
+        for (var y = 0; y < map.GetLength(0); y++)
+        {
+            _voidRenderRules.Add(new Point { X = -1, Y = y }, map[y, 0]);
+            _voidRenderRules.Add(new Point { X = map.GetLength(1), Y = y }, map[y, map.GetLength(1) - 1]);
+        }
+
+        _voidRenderRules.Add(new Point { X = -1, Y = -1 }, map[0, 0]);
+        _voidRenderRules.Add(new Point { X = -1, Y = map.GetLength(0) }, map[map.GetLength(0) - 1, 0]);
+        _voidRenderRules.Add(new Point { X = map.GetLength(1), Y = -1 }, map[0, map.GetLength(1) - 1]);
+        _voidRenderRules.Add(new Point { X = map.GetLength(1), Y = map.GetLength(0) }, map[map.GetLength(0) - 1, map.GetLength(1) - 1]);
     }
 
     public override void LoadContent(ContentManager content)
@@ -63,11 +81,28 @@ public class TileMap : GameObject
         return tilePosition * TILE_SIZE;
     }
 
-    public int GetTile(int x, int y)
+    private int GetTile(int x, int y)
     {
         if (!(0 <= x && x < _map.GetLength(1) && 0 <= y && y < _map.GetLength(0)))
         {
             return 0;
+        }
+
+        return _map[y, x];
+    }
+
+    public int GetDrawTile(int x, int y)
+    {
+        x -= TopLeftOffset.X;
+        y -= TopLeftOffset.Y;
+        if (!(0 <= x && x < _map.GetLength(1) && 0 <= y && y < _map.GetLength(0)))
+        {
+            if (x < 0) { x = -1; }
+            if (y < 0) { y = -1; }
+            if (_map.GetLength(1) <= x) { x = _map.GetLength(1); }
+            if (_map.GetLength(0) <= y) { y = _map.GetLength(0); }
+
+            return _voidRenderRules[new Point { X = x, Y = y }];
         }
 
         return _map[y, x];

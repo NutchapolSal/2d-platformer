@@ -40,9 +40,20 @@ public class WangTileRenderer : GameObject
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
-        for (var v = 0; v < _map.GetHeight() + 1; v++)
+        var startPoint = -ScreenPosition / PIXELS_PER_UNIT;
+        var endPoint = (Game1.ScreenSize - ScreenPosition) / PIXELS_PER_UNIT;
+
+        var startTile = _map.WorldToTile(startPoint);
+        var endTile = _map.WorldToTile(endPoint);
+        var startTileX = (int)startTile.X - 1;
+        var startTileY = (int)startTile.Y - 1;
+        var endTileY = (int)endTile.Y + 1;
+        var endTileX = (int)endTile.X + 1;
+
+
+        for (var v = startTileY; v <= endTileY; v++)
         {
-            for (var u = 0; u < _map.GetWidth() + 1; u++)
+            for (var u = startTileX; u <= endTileX; u++)
             {
                 int downRight;
                 int downLeft;
@@ -50,17 +61,17 @@ public class WangTileRenderer : GameObject
                 int upLeft;
                 if (_value == -1)
                 {
-                    downRight = _map.GetTile(u, v) != 0 ? 1 : 0;
-                    downLeft = _map.GetTile(u - 1, v) != 0 ? 1 : 0;
-                    upRight = _map.GetTile(u, v - 1) != 0 ? 1 : 0;
-                    upLeft = _map.GetTile(u - 1, v - 1) != 0 ? 1 : 0;
+                    downRight = _map.GetDrawTile(u, v) != 0 ? 1 : 0;
+                    downLeft = _map.GetDrawTile(u - 1, v) != 0 ? 1 : 0;
+                    upRight = _map.GetDrawTile(u, v - 1) != 0 ? 1 : 0;
+                    upLeft = _map.GetDrawTile(u - 1, v - 1) != 0 ? 1 : 0;
                 }
                 else
                 {
-                    downRight = _map.GetTile(u, v) == _value ? 1 : 0;
-                    downLeft = _map.GetTile(u - 1, v) == _value ? 1 : 0;
-                    upRight = _map.GetTile(u, v - 1) == _value ? 1 : 0;
-                    upLeft = _map.GetTile(u - 1, v - 1) == _value ? 1 : 0;
+                    downRight = _map.GetDrawTile(u, v) == _value ? 1 : 0;
+                    downLeft = _map.GetDrawTile(u - 1, v) == _value ? 1 : 0;
+                    upRight = _map.GetDrawTile(u, v - 1) == _value ? 1 : 0;
+                    upLeft = _map.GetDrawTile(u - 1, v - 1) == _value ? 1 : 0;
                 }
 
                 var cornerValue = upLeft * 1 + upRight * 2 + downLeft * 4 + downRight * 8;
@@ -68,8 +79,8 @@ public class WangTileRenderer : GameObject
 
                 var sourceRectangle = new Rectangle(uTile * tileTexture.Width / 4, vTile * tileTexture.Height / 4, tileTexture.Width / 4, tileTexture.Height / 4);
                 var destinationPos = ScreenPositionO(
-                    new Vector2((u + _map.TopLeftOffset.X) * TileMap.TILE_SIZE - TileMap.HALF_TILE_SIZE,
-                    (v + _map.TopLeftOffset.Y) * TileMap.TILE_SIZE - TileMap.HALF_TILE_SIZE)
+                    new Vector2(u * TileMap.TILE_SIZE - TileMap.HALF_TILE_SIZE,
+                    v * TileMap.TILE_SIZE - TileMap.HALF_TILE_SIZE)
                 );
 
                 spriteBatch.Draw(

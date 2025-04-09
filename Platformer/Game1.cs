@@ -16,6 +16,7 @@ public class Game1 : Game
     public static readonly Point FRAME_SIZE = new(75, 50);
 
     private readonly SaveData _saveData;
+    public static Vector2 ScreenSize { private set; get; }
 
     public Game1()
     {
@@ -30,6 +31,8 @@ public class Game1 : Game
         // IsFixedTimeStep = false;
         IsFixedTimeStep = true;
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 120.0);
+
+        ScreenSize = new Vector2(_graphics.PreferredBackBufferWidth, _graphics.PreferredBackBufferHeight);
 
         // there will be only one save data
         _saveData = new(1);
@@ -90,6 +93,7 @@ public class Game1 : Game
         Window.ClientSizeChanged -= Window_ClientSizeChanged;
 
         _screenCenter = new Vector2(Window.ClientBounds.Width / 2, Window.ClientBounds.Height / 2);
+        ScreenSize = new Vector2(Window.ClientBounds.Width, Window.ClientBounds.Height);
 
         GameObject.PIXELS_PER_UNIT = Math.Min((float)Window.ClientBounds.Width / FRAME_SIZE.X, (float)Window.ClientBounds.Height / FRAME_SIZE.Y);
 
