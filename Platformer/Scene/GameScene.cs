@@ -51,7 +51,7 @@ public class GameScene : AbstractScene
 
     public GameScene() : base()
     {
-        var path = "";
+        var path = AppDomain.CurrentDomain.BaseDirectory;
         if (DebugOptions.LDTK_MAPPING_HELPERS)
         {
             var cd = new DirectoryInfo(Directory.GetCurrentDirectory());
