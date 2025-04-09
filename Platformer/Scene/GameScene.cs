@@ -49,24 +49,22 @@ public class GameScene : AbstractScene
 
     public GameScene() : base()
     {
-        LDtkFile data;
-        if (!DebugOptions.LDTK_MAPPING_HELPERS)
+        var path = "";
+        if (DebugOptions.LDTK_MAPPING_HELPERS)
         {
-            data = LDtkFile.FromFile("Content/levels.ldtk");
-        }
-        else
-        {
-            var cd = new System.IO.DirectoryInfo(System.IO.Directory.GetCurrentDirectory());
+            var cd = new DirectoryInfo(Directory.GetCurrentDirectory());
 
             while (cd != null && cd.Name != "2d-platformer")
             {
                 cd = cd.Parent;
             }
             Debug.Assert(cd != null, "2d-platformer directory should be found.");
-            var ldtkPath = System.IO.Path.Combine(cd.FullName, "Content", "levels.ldtk");
-            Debug.Assert(System.IO.File.Exists(ldtkPath), "LDtk file should exist.");
-            data = LDtkFile.FromFile(ldtkPath);
+
+            path = cd.FullName;
         }
+
+        LDtkFile data = LDtkFile.FromFile(Path.Combine(path, "Content", "levels.ldtk"));
+
         var world = data.LoadSingleWorld();
         Debug.Assert(world != null, "World should be available.");
         _worldData = WorldData.FromLDtk(data.Defs, world);
@@ -78,15 +76,9 @@ public class GameScene : AbstractScene
         children = [
             _tileMap,
             _player,
-            // new ReplayPlayer("Content/Ghosts/test.replay", _tileMap, FindBox),
         ];
-        // if (File.Exists("test.replay"))
-        // {
-        //     var replayPlayer = new ReplayPlayer("test.replay", _tileMap, FindBox);
-        //     children.Add(replayPlayer);
-        // }
-        // read Content/Ghosts directory and create ReplayPlayer for each of them
-        var ghostFiles = Directory.GetFiles("Content/Ghosts", "*.replay");
+
+        var ghostFiles = Directory.GetFiles(Path.Combine(path, "Content", "Ghosts"), "*.replay");
         foreach (var ghostFile in ghostFiles)
         {
             var replayPlayer = new ReplayPlayer(ghostFile, _tileMap, () => null);
