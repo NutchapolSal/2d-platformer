@@ -44,10 +44,24 @@ public class WangTileRenderer : GameObject
         {
             for (var u = 0; u < _map.GetWidth() + 1; u++)
             {
-                var downRight = _map.GetTile(u, v) == _value ? 1 : 0;
-                var downLeft = _map.GetTile(u - 1, v) == _value ? 1 : 0;
-                var upRight = _map.GetTile(u, v - 1) == _value ? 1 : 0;
-                var upLeft = _map.GetTile(u - 1, v - 1) == _value ? 1 : 0;
+                int downRight;
+                int downLeft;
+                int upRight;
+                int upLeft;
+                if (_value == -1)
+                {
+                    downRight = _map.GetTile(u, v) != 0 ? 1 : 0;
+                    downLeft = _map.GetTile(u - 1, v) != 0 ? 1 : 0;
+                    upRight = _map.GetTile(u, v - 1) != 0 ? 1 : 0;
+                    upLeft = _map.GetTile(u - 1, v - 1) != 0 ? 1 : 0;
+                }
+                else
+                {
+                    downRight = _map.GetTile(u, v) == _value ? 1 : 0;
+                    downLeft = _map.GetTile(u - 1, v) == _value ? 1 : 0;
+                    upRight = _map.GetTile(u, v - 1) == _value ? 1 : 0;
+                    upLeft = _map.GetTile(u - 1, v - 1) == _value ? 1 : 0;
+                }
 
                 var cornerValue = upLeft * 1 + upRight * 2 + downLeft * 4 + downRight * 8;
                 var (uTile, vTile) = cornerValueToTileMapping[cornerValue];
