@@ -51,5 +51,11 @@
 			"recursive": "False",
 			"action": "copy",
 		},
+		"replays":
+		{
+			"path": "Ghosts/*.replay",
+			"recursive": "False",
+			"action": "copy",
+		},
 	}
 }
