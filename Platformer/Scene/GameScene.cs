@@ -295,7 +295,16 @@ public class GameScene : AbstractScene
         {
             if (gameTime.TotalGameTime - dt > TimeSpan.FromSeconds(1) || Actions.GetPressingState().Jump)
             {
-                // TODO: handle death
+                _player.ResetState();
+                if (_lastInRoom is RoomData deathR)
+                {
+                    _player.Position = deathR.PlayerSpawnPosition;
+                }
+                else
+                {
+                    _player.Position = GetSpawnPos();
+                }
+                _deathTime = null;
             }
         }
     }
