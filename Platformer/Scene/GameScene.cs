@@ -295,7 +295,7 @@ public class GameScene : AbstractScene
                 if (_player.CheckObjectCollision(token))
                 {
                     _tokenSfx?.Play();
-                    token.Destroy();
+                    token.MarkForDestroy();
                     _saveData.SetTokenCollected(token.Guid);
                 }
             }

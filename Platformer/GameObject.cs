@@ -100,8 +100,7 @@ public class GameObject
     protected void UpdatePendingAndDestroyedChildren()
     {
         Debug.Assert(content is not null);
-
-        children.RemoveAll(obj => obj.Destroyed);
+        DestroyChildren();
 
         // NOTE: we need to load content for every new game objects,
         // not sure if this is a design flaw or not.
@@ -115,6 +114,16 @@ public class GameObject
 
         // if (pendingChildren.Count > 0) System.Console.WriteLine($"{pendingChildren.Count} children added to {Name}");
     }
+
+    private void DestroyChildren()
+    {
+        children.RemoveAll(obj =>
+        {
+            obj.Destroy();
+            return obj.Destroyed;
+        });
+    }
+
 
     protected void DrawChildren(SpriteBatch spriteBatch, GameTime gameTime)
     {
@@ -131,13 +140,18 @@ public class GameObject
     /// <summary>
     /// This also destroys all children of the object.
     /// </summary>
-    public virtual void Destroy()
+    public virtual void MarkForDestroy()
     {
         foreach (var child in children)
         {
-            child.Destroy();
+            child.MarkForDestroy();
         }
         Destroyed = true;
+    }
+
+    public virtual void Destroy()
+    {
+        DestroyChildren();
     }
 
     public void AddChild(GameObject child)
@@ -180,7 +194,7 @@ public class GameObject
     {
         foreach (var child in children)
         {
-            child.Destroy();
+            child.MarkForDestroy();
         }
         children.Clear();
     }

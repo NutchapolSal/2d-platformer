@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -14,6 +15,7 @@ public class SceneManager
     private bool _justChangedScene;
     public AbstractScene CurrentScene { get; private set; }
     public event SceneChangedHandler? UpperSceneChanged;
+    private readonly List<AbstractScene> _scenesToDestroy = [];
 
     public SceneManager(Game game, SaveData saveData, AbstractScene scene)
     {
@@ -30,7 +32,8 @@ public class SceneManager
 
         CurrentScene.SceneChanged -= ChangeScene;
         CurrentScene.UpperSceneChanged -= ChangeUpperScene;
-        CurrentScene.Destroy();
+        CurrentScene.MarkForDestroy();
+        _scenesToDestroy.Add(CurrentScene);
         CurrentScene = newScene;
         CurrentScene.SceneChanged += ChangeScene;
         CurrentScene.UpperSceneChanged += ChangeUpperScene;
@@ -61,6 +64,12 @@ public class SceneManager
     {
         _justChangedScene = false;
         CurrentScene.Update(gameTime, parentTranslate);
+
+        _scenesToDestroy.RemoveAll(scene =>
+        {
+            scene.Destroy();
+            return scene.Destroyed;
+        });
     }
 
     public void Draw(SpriteBatch spriteBatch, GameTime gameTime)

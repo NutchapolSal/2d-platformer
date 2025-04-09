@@ -193,9 +193,15 @@ public class Player : PlatformerObject
 
     public override void Destroy()
     {
-        _slidingSfx?.Stop();
-        _runningSfx?.Stop();
         base.Destroy();
+        if (_slidingSfx is SoundEffectInstance sfx)
+        {
+            sfx.Stop();
+        }
+        if (_runningSfx is SoundEffectInstance sfx2)
+        {
+            sfx2.Stop();
+        }
     }
 
 
