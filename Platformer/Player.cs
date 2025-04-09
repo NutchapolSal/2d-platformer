@@ -549,6 +549,16 @@ public class Player : PlatformerObject
             Vector2.One * (1 / 64f) * GameObject.PIXELS_PER_UNIT,
             _drawFlipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None
         );
+        var staminaString = "";
+        if (_wallGrabStamina < 0.33f)
+        {
+            staminaString += "!";
+        }
+        if (_wallGrabStamina < 0.01f)
+        {
+            staminaString += "!";
+        }
+        spriteBatch.DrawString(_debugFont, staminaString, ScreenPositionO(new Vector2(2, -7)), Color.Red * _alpha);
         if (DebugOptions.SHOW_PLAYER_STATE)
         {
             var stateString = "";
