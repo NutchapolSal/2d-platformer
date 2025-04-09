@@ -13,7 +13,8 @@ public static class DebugOptions
     public static bool SHOW_ROOM_DETAILS = ON_DEBUG_BUILDS;
     public static bool SHOW_OBJ_BOXES = false;
     public static bool ENABLE_RECORDING = ON_DEBUG_BUILDS;
-
+    public static bool START_IN_GAME = ON_DEBUG_BUILDS;
+    public static bool PLAYER_HISTORIC_DEBUG = false;
 }
 
 // for Myra PropertyGrid
@@ -53,5 +54,11 @@ public class DebugOptionsProxy
     {
         get => DebugOptions.ENABLE_RECORDING;
         set => DebugOptions.ENABLE_RECORDING = value;
+    }
+
+    public bool PLAYER_HISTORIC_DEBUG
+    {
+        get => DebugOptions.PLAYER_HISTORIC_DEBUG;
+        set => DebugOptions.PLAYER_HISTORIC_DEBUG = value;
     }
 }

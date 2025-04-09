@@ -34,7 +34,7 @@ public class Game1 : Game
         // there will be only one save data
         _saveData = new(1);
 
-        _sceneManager = new SceneManager(this, _saveData, new GameScene());
+        _sceneManager = new SceneManager(this, _saveData, DebugOptions.START_IN_GAME ? new GameScene() : new MenuBackgroundScene());
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;

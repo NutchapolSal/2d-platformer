@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
@@ -96,6 +98,7 @@ public class Player : PlatformerObject
     public delegate Box? BoxRequestHandler();
     private readonly BoxRequestHandler _findBox;
     public bool Dead { private set; get; }
+    private List<Player> _previousStatesDebug;
 
     public Player(TileMap referenceMap, BoxRequestHandler findBox, Func<ActionsState> actionStrategy) : base(referenceMap)
     {
@@ -108,6 +111,50 @@ public class Player : PlatformerObject
         _prevActions = ActionsState.DEFAULT;
 
         ResetState();
+    }
+
+    private Player CreateStateCopy()
+    {
+        var copy = new Player(_referenceMap, _findBox, _actionStrategy)
+        {
+            Velocity = Velocity,
+            Position = Position,
+
+            _isOnGround = _isOnGround,
+            _justHitGround = _justHitGround,
+            _isOnWall = _isOnWall,
+            _isOnLeftWall = _isOnLeftWall,
+            _isOnRightWall = _isOnRightWall,
+            _isPushingWall = _isPushingWall,
+
+            _throwRightOnNeutral = _throwRightOnNeutral,
+            _isJumping = _isJumping,
+            _isRunning = _isRunning,
+            _lastPushingWall = _lastPushingWall,
+            _jumpStartHeight = _jumpStartHeight,
+            _jumpStartTime = _jumpStartTime,
+            _autoJump = _autoJump,
+            _drawFlipped = _drawFlipped,
+            _jumpVY = _jumpVY,
+            _jumpGraceTimer = _jumpGraceTimer,
+            _autoJumpTimer = _autoJumpTimer,
+            _gravityVY = _gravityVY,
+            _inputVX = _inputVX,
+            _wallClimbInputVY = _wallClimbInputVY,
+            _forcedMoveXTimer = _forcedMoveXTimer,
+            _forcedMoveX = _forcedMoveX,
+            _animationName = _animationName,
+            _grabbedBox = _grabbedBox,
+            _isGrabbingWall = _isGrabbingWall,
+            _wallGrabStamina = _wallGrabStamina,
+        };
+        return copy;
+    }
+
+    // ToString
+    public override string ToString()
+    {
+        return $"{Position}\t{Velocity}\t{_isOnGround}\t{_justHitGround}\t{_isOnWall}\t{_isOnLeftWall}\t{_isOnRightWall}\t{_isPushingWall}\t{_throwRightOnNeutral}\t{_isJumping}\t{_isRunning}\t{_lastPushingWall}\t{_jumpStartHeight}\t{_jumpStartTime}\t{_autoJump}\t{_drawFlipped}\t{_jumpVY}\t{_jumpGraceTimer}\t{_autoJumpTimer}\t{_gravityVY}\t{_inputVX}\t{_wallClimbInputVY}\t{_forcedMoveXTimer}\t{_forcedMoveX}\t{_animationName}\t{_grabbedBox}\t{_isGrabbingWall}\t{_wallGrabStamina}";
     }
 
     public override void ResetState()
@@ -311,6 +358,20 @@ public class Player : PlatformerObject
         // Sound
         if (running) _runningSfx?.Play(); else _runningSfx?.Stop();
         if (slidingWall || skidding) _slidingSfx?.Play(); else _slidingSfx?.Stop();
+
+        if (DebugOptions.PLAYER_HISTORIC_DEBUG)
+        {
+            if (CheckTileMapCollision(Position))
+            {
+                Debug.Print("Player is colliding with tilemap");
+            }
+            _previousStatesDebug ??= [];
+            _previousStatesDebug.Add(CreateStateCopy());
+            if (_previousStatesDebug.Count > 20)
+            {
+                _previousStatesDebug.RemoveAt(0);
+            }
+        }
 
     }
 
