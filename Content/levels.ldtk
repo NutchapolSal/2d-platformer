@@ -763,6 +763,54 @@
 							"fieldInstances": [],
 							"__worldX": 1576,
 							"__worldY": 704
+						},
+						{
+							"__identifier": "Box",
+							"__grid": [106,15],
+							"__pivot": [0.5,1],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#D77643",
+							"iid": "3ef785c0-1030-11f0-8f58-3fd9559007b4",
+							"width": 48,
+							"height": 48,
+							"defUid": 5,
+							"px": [1704,256],
+							"fieldInstances": [],
+							"__worldX": 3240,
+							"__worldY": 192
+						},
+						{
+							"__identifier": "Box",
+							"__grid": [130,47],
+							"__pivot": [0.5,1],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#D77643",
+							"iid": "3f78c3b0-1030-11f0-8f58-3b1cfa16c95b",
+							"width": 48,
+							"height": 48,
+							"defUid": 5,
+							"px": [2088,768],
+							"fieldInstances": [],
+							"__worldX": 3624,
+							"__worldY": 704
+						},
+						{
+							"__identifier": "HelperPlayerSpawn",
+							"__grid": [118,14],
+							"__pivot": [0.5,1],
+							"__tags": [],
+							"__tile": null,
+							"__smartColor": "#3E8948",
+							"iid": "4f03f490-1030-11f0-9447-312c2893a309",
+							"width": 32,
+							"height": 112,
+							"defUid": 10,
+							"px": [1896,240],
+							"fieldInstances": [],
+							"__worldX": 3432,
+							"__worldY": 176
 						}
 					]
 				},
@@ -981,22 +1029,6 @@
 							"fieldInstances": [],
 							"__worldX": 3864,
 							"__worldY": 704
-						},
-						{
-							"__identifier": "HelperPlayerSpawn",
-							"__grid": [50,18],
-							"__pivot": [0.5,1],
-							"__tags": [],
-							"__tile": null,
-							"__smartColor": "#3E8948",
-							"iid": "4f03f490-1030-11f0-9447-312c2893a309",
-							"width": 32,
-							"height": 112,
-							"defUid": 10,
-							"px": [808,304],
-							"fieldInstances": [],
-							"__worldX": 4648,
-							"__worldY": 240
 						}
 					]
 				},
