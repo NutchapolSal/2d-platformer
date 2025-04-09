@@ -9,6 +9,8 @@ namespace Platformer;
 public class Box : PlatformerObject
 {
     private SoundEffectInstance? _hitGroundSfx;
+    protected Texture2D? _texture;
+
 
     private const float GRAVITY = 320f;
     private const float MAX_FALL_GRAVITY = 60f;
@@ -26,6 +28,7 @@ public class Box : PlatformerObject
 
     public override void LoadContent(ContentManager content)
     {
+        base.LoadContent(content);
         _texture = content.Load<Texture2D>("Graphics/rect-cornered");
         _hitGroundSfx = content.Load<SoundEffect>("Audio/Sfx/hit_ground").CreateInstance();
         _hitGroundSfx.IsLooped = false;
@@ -67,5 +70,24 @@ public class Box : PlatformerObject
         Velocity.Y = _gravityVY;
 
         UpdateVelocity(gameTime);
+    }
+
+    public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
+    {
+        base.Draw(spriteBatch, gameTime);
+
+        Debug.Assert(_texture != null, "Box texture should be loaded");
+
+        spriteBatch.Draw(
+            _texture,
+            ScreenPosition,
+            null,
+            Color.White,
+            0,
+            new Vector2(_texture.Width * Origin.X, _texture.Height * Origin.Y),
+            new Vector2(1.0f / _texture.Width, 1.0f / _texture.Height) * Size * GameObject.PIXELS_PER_UNIT,
+            SpriteEffects.None,
+            0
+        );
     }
 }

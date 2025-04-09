@@ -433,21 +433,10 @@ public class Player : PlatformerObject
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
-        Debug.Assert(_texture != null, "_texture should be loaded");
+        base.Draw(spriteBatch, gameTime);
+
         Debug.Assert(_sprite != null, "player sprite sheet should be loaded");
 
-        spriteBatch.Draw(
-            _texture,
-            ScreenPosition,
-            null,
-            Color.White,
-            0,
-            new Vector2(_texture.Width * Origin.X, _texture.Height * Origin.Y),
-            // Vector2.Zero,
-            new Vector2(1.0f / _texture.Width, 1.0f / _texture.Height) * Size * GameObject.PIXELS_PER_UNIT,
-            SpriteEffects.None,
-            0
-        );
         _sprite.Draw(
             spriteBatch,
             gameTime,

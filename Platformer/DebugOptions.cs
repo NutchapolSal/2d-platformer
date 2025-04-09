@@ -11,6 +11,7 @@ public static class DebugOptions
     public static bool SHOW_ACTIONS = ON_DEBUG_BUILDS;
     public static bool SHOW_PLAYER_STATE = ON_DEBUG_BUILDS;
     public static bool SHOW_ROOM_DETAILS = ON_DEBUG_BUILDS;
+    public static bool SHOW_OBJ_BOXES = false;
 
 }
 
@@ -39,5 +40,11 @@ public class DebugOptionsProxy
     {
         get => DebugOptions.SHOW_ROOM_DETAILS;
         set => DebugOptions.SHOW_ROOM_DETAILS = value;
+    }
+
+    public bool SHOW_OBJ_BOXES
+    {
+        get => DebugOptions.SHOW_OBJ_BOXES;
+        set => DebugOptions.SHOW_OBJ_BOXES = value;
     }
 }

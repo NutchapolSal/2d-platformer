@@ -1,12 +1,13 @@
 using System;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 namespace Platformer;
 
 public class PlatformerObject : GameObject
 {
-    protected Texture2D? _texture;
+    protected Texture2D? _rectTexture;
 
     protected readonly TileMap _referenceMap;
     public Vector2 Size = new(1, 1);
@@ -29,6 +30,11 @@ public class PlatformerObject : GameObject
     public PlatformerObject(TileMap referenceMap)
     {
         _referenceMap = referenceMap;
+    }
+
+    public override void LoadContent(ContentManager content)
+    {
+        _rectTexture = content.Load<Texture2D>("Graphics/rect-cornered");
     }
 
     protected void UpdateVelocity(GameTime gameTime)
@@ -160,15 +166,17 @@ public class PlatformerObject : GameObject
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
-        Debug.Assert(_texture is not null, "Texture should be loaded.");
+        if (!DebugOptions.SHOW_OBJ_BOXES) { return; }
+
+        Debug.Assert(_rectTexture is not null, "Texture should be loaded.");
         spriteBatch.Draw(
-            _texture,
+            _rectTexture,
             ScreenPosition,
             null,
             Color.White,
             0,
-            new Vector2(_texture.Width * Origin.X, _texture.Height * Origin.Y),
-            new Vector2(1.0f / _texture.Width, 1.0f / _texture.Height) * Size * GameObject.PIXELS_PER_UNIT,
+            new Vector2(_rectTexture.Width * Origin.X, _rectTexture.Height * Origin.Y),
+            new Vector2(1.0f / _rectTexture.Width, 1.0f / _rectTexture.Height) * Size * GameObject.PIXELS_PER_UNIT,
             SpriteEffects.None,
             0
         );
