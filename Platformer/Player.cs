@@ -100,6 +100,7 @@ public class Player : PlatformerObject
     public delegate Box? BoxRequestHandler();
     private readonly BoxRequestHandler _findBox;
     public bool Dead { private set; get; }
+    public bool Done { private set; get; }
     private readonly List<Player> _previousStatesDebug = [];
 
     protected float _alpha = 1f;
@@ -591,6 +592,12 @@ public class Player : PlatformerObject
     public void Die()
     {
         Dead = true;
+        Done = true;
         // _animationName = "i used to be a parkourer like you. then i took a box in the face";
+    }
+
+    public void Finish()
+    {
+        Done = true;
     }
 }

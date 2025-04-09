@@ -256,7 +256,7 @@ public class GameScene : AbstractScene
             {
                 foreach (var replayPlayer in _ghosts)
                 {
-                    if (box.CheckObjectCollision(replayPlayer))
+                    if (!replayPlayer.Done && box.CheckObjectCollision(replayPlayer))
                     {
                         replayPlayer.Die();
                         _saveData?.IncreaseKnockedOutCount();
@@ -267,9 +267,10 @@ public class GameScene : AbstractScene
             {
                 foreach (var replayPlayer in _ghosts)
                 {
-                    if (replayPlayer.CheckObjectCollision(fin))
+                    if (!replayPlayer.Done && replayPlayer.CheckObjectCollision(fin))
                     {
                         _saveData?.IncreaseGhostsAtFinishCount();
+                        replayPlayer.Finish();
                     }
                 }
             }
