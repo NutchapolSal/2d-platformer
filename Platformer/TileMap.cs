@@ -29,6 +29,7 @@ public class TileMap : GameObject
             var tileValue = i + 1;
             children.Add(new WangTileRenderer(this, content.Load<Texture2D>($"Graphics/Tileset-{tileValue}"), tileValue));
         }
+        children.Add(new WangTileRenderer(this, content.Load<Texture2D>($"Graphics/Tileset-{-1}"), -1));
     }
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)

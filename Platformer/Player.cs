@@ -105,6 +105,32 @@ public class Player : PlatformerObject
         _findBox = findBox;
         _actionStrategy = actionStrategy;
         _prevActions = ActionsState.DEFAULT;
+
+        ResetState();
+    }
+
+    public void ResetState()
+    {
+        Velocity = Vector2.Zero;
+        _throwRightOnNeutral = true;
+        _isJumping = false;
+        _isRunning = false;
+        _lastPushingWall = false;  // For falling -> wallslide transition
+        _jumpStartHeight = 0;
+        _jumpStartTime = 0;
+        _autoJump = false;  // Whether or not to perform jump without input
+        _drawFlipped = false;  // Whether player is facing left or right
+        _jumpVY = 0;
+        _jumpGraceTimer = 0;
+        _autoJumpTimer = 0;
+        _gravityVY = 0;
+        _inputVX = 0;
+        _wallClimbInputVY = 0;
+        _forcedMoveXTimer = 0;
+        _forcedMoveX = 0;
+        _grabbedBox = null;
+        _isGrabbingWall = false;
+        _wallGrabStamina = 1f;
     }
 
     public override void LoadContent(ContentManager content)
