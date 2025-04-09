@@ -137,7 +137,7 @@ public class Player : PlatformerObject
     {
         _texture = content.Load<Texture2D>("Graphics/rect-cornered");
 
-        _sprite = new AnimatedSprite(content.Load<Texture2D>("Graphics/player_spritesheet"), 6, 7);
+        _sprite = new AnimatedSprite(content.Load<Texture2D>("Graphics/player_spritesheet_main"), 6, 7);
         _sprite.DefineAnimation("standing", (0, 0));
         _sprite.DefineAnimation("picking-up", new[] { (1, 0), (2, 0), (3, 0), (4, 0) }, 0.076f);
         _sprite.DefineAnimation("standing-hold", (5, 0));
