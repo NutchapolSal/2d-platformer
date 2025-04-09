@@ -109,9 +109,9 @@ public class Player : PlatformerObject
         ResetState();
     }
 
-    public void ResetState()
+    public override void ResetState()
     {
-        Velocity = Vector2.Zero;
+        base.ResetState();
         _throwRightOnNeutral = true;
         _isJumping = false;
         _isRunning = false;

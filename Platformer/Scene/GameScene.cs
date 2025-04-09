@@ -305,6 +305,7 @@ public class GameScene : AbstractScene
                     _player.Position = GetSpawnPos();
                 }
                 _deathTime = null;
+                _lastInRoom = null;
             }
         }
     }

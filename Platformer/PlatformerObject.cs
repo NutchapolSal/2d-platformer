@@ -32,6 +32,17 @@ public class PlatformerObject : GameObject
         _referenceMap = referenceMap;
     }
 
+    public virtual void ResetState()
+    {
+        Velocity = Vector2.Zero;
+        _isOnGround = false;
+        _justHitGround = false;
+        _isOnWall = false;
+        _isOnLeftWall = false;
+        _isOnRightWall = false;
+        _isPushingWall = false;
+    }
+
     public override void LoadContent(ContentManager content)
     {
         _rectTexture = content.Load<Texture2D>("Graphics/rect-cornered");
@@ -227,7 +238,7 @@ public class PlatformerObject : GameObject
 
     public bool CheckPositionInsideAABB(float top, float bottom, float left, float right)
     {
-        return top < Position.Y && Position.Y < bottom &&
-               left < Position.X && Position.X < right;
+        return top < Position.Y && Position.Y <= bottom &&
+               left < Position.X && Position.X <= right;
     }
 }
