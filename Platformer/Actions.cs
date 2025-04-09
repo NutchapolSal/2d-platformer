@@ -12,6 +12,7 @@ public struct ActionsState
     public bool Back;
     public bool DebugRefresh;
     public bool DebugMenu;
+    public bool DebugRecordGhost;
 
     public static readonly ActionsState DEFAULT = new()
     {
@@ -24,6 +25,7 @@ public struct ActionsState
         Back = false,
         DebugRefresh = false,
         DebugMenu = false,
+        DebugRecordGhost = false
     };
 
     public readonly byte ToByte()
@@ -64,6 +66,7 @@ public struct ActionsState
         stateString += " ";
         if (DebugRefresh) { stateString += "DebugRefresh"; }
         if (DebugMenu) { stateString += "DebugMenu"; }
+        if (DebugRecordGhost) { stateString += "DebugRecordGhost"; }
         return stateString;
     }
 }
@@ -88,7 +91,8 @@ public static class Actions
             Grab = state.IsKeyDown(Keys.Z) || state.IsKeyDown(Keys.V) || state.IsKeyDown(Keys.NumPad6),
             Back = state.IsKeyDown(Keys.Escape),
             DebugRefresh = state.IsKeyDown(Keys.F5),
-            DebugMenu = state.IsKeyDown(Keys.F3)
+            DebugMenu = state.IsKeyDown(Keys.F3),
+            DebugRecordGhost = state.IsKeyDown(Keys.R)
         };
 
         _pressingState = ComputePressingState(_state, newState);
@@ -123,7 +127,8 @@ public static class Actions
             Grab = cur.Grab && !prev.Grab,
             Back = cur.Back && !prev.Back,
             DebugRefresh = cur.DebugRefresh && !prev.DebugRefresh,
-            DebugMenu = cur.DebugMenu && !prev.DebugMenu
+            DebugMenu = cur.DebugMenu && !prev.DebugMenu,
+            DebugRecordGhost = cur.DebugRecordGhost && !prev.DebugRecordGhost
         };
     }
 
@@ -139,7 +144,8 @@ public static class Actions
             Grab = !cur.Grab && prev.Grab,
             Back = !cur.Back && prev.Back,
             DebugRefresh = !cur.DebugRefresh && prev.DebugRefresh,
-            DebugMenu = !cur.DebugMenu && prev.DebugMenu
+            DebugMenu = !cur.DebugMenu && prev.DebugMenu,
+            DebugRecordGhost = !cur.DebugRecordGhost && prev.DebugRecordGhost
         };
     }
 

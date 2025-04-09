@@ -12,6 +12,7 @@ public static class DebugOptions
     public static bool SHOW_PLAYER_STATE = ON_DEBUG_BUILDS;
     public static bool SHOW_ROOM_DETAILS = ON_DEBUG_BUILDS;
     public static bool SHOW_OBJ_BOXES = false;
+    public static bool ENABLE_RECORDING = ON_DEBUG_BUILDS;
 
 }
 
@@ -46,5 +47,11 @@ public class DebugOptionsProxy
     {
         get => DebugOptions.SHOW_OBJ_BOXES;
         set => DebugOptions.SHOW_OBJ_BOXES = value;
+    }
+
+    public bool ENABLE_RECORDING
+    {
+        get => DebugOptions.ENABLE_RECORDING;
+        set => DebugOptions.ENABLE_RECORDING = value;
     }
 }

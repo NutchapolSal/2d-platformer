@@ -9,7 +9,6 @@ public class Cameraman : Player
 {
     ReplayRecorder? record;
     bool isRecording = false;
-    bool recordKeyDown = false;
 
     public Cameraman(TileMap referenceMap, BoxRequestHandler findBox, Func<ActionsState> actionStrategy) : base(referenceMap, findBox, actionStrategy)
     {
@@ -19,8 +18,10 @@ public class Cameraman : Player
     {
         base.Update(gameTime, parentTranslate);
 
-        var newKeyDown = Keyboard.GetState().IsKeyDown(Keys.R);
-        if (newKeyDown && !recordKeyDown)
+        var stopNow = !DebugOptions.ENABLE_RECORDING && isRecording;
+
+        var recKey = Actions.GetPressingState().DebugRecordGhost;
+        if ((recKey && DebugOptions.ENABLE_RECORDING) || stopNow)
         {
             isRecording = !isRecording;
             if (isRecording)
@@ -36,8 +37,6 @@ public class Cameraman : Player
         {
             record?.Step(actions);
         }
-        recordKeyDown = newKeyDown;
-
     }
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
