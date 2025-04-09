@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using LDtk;
 using Microsoft.Xna.Framework;
+using Platformer.Objects;
 
 namespace Platformer;
 

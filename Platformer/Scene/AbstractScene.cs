@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Myra.Graphics2D.UI;
+using Platformer.Objects;
 
 namespace Platformer.Scene;
 public delegate void SceneChangedHandler(AbstractScene newScene);

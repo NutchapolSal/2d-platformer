@@ -6,7 +6,6 @@ using Myra.Graphics2D.UI.Properties;
 namespace Platformer;
 public static class DebugMenu
 {
-
     public static PropertyGrid CreateDebugMenu()
     {
         PropertyGrid propertyGrid = new()
