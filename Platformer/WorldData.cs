@@ -123,7 +123,7 @@ public class WorldData
                         if (entity._Identifier == "PlayerSpawn")
                         {
                             room.PlayerSpawnPosition = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y);
-                            if (layer._Identifier == "Level_0")
+                            if (room.Name == "Level_0")
                             {
                                 startPlayerSpawnPosition = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y);
                             }
