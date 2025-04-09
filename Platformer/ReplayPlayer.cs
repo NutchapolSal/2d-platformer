@@ -53,10 +53,31 @@ public class ReplayPlayer : Player
 
         _sprite = new AnimatedSprite(content.Load<Texture2D>("Graphics/player_spritesheet"), 6, 7);
         DefineAnimationsOnSprite();
+        _sprite.DefineAnimation("dead", (4, 6));
+
         Debug.Assert(_runningSfx != null, "Running sound effect should be loaded");
         Debug.Assert(_slidingSfx != null, "Sliding sound effect should be loaded");
         _runningSfx.Volume = 0.25f;
         _slidingSfx.Volume = 0.25f;
+    }
+
+    public override void Update(GameTime gameTime, Vector2 parentTranslate)
+    {
+
+        Debug.Assert(_sprite != null, "Sprite should be loaded");
+
+        if (Dead)
+        {
+            _sprite.SetAnimation("dead");
+            _sprite.Update(gameTime);
+
+            Velocity.Y += GRAVITY * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            Position += Velocity * (float)gameTime.ElapsedGameTime.TotalSeconds;
+        }
+        else
+        {
+            base.Update(gameTime, parentTranslate);
+        }
     }
 
 

@@ -21,7 +21,7 @@ public class Player : PlatformerObject
     protected SoundEffectInstance? _slidingSfx;
     private SoundEffect? _throwSfx;
 
-    private const float GRAVITY = 320f;
+    protected const float GRAVITY = 320f;
     private const float MAX_JUMP_HEIGHT = 9f;
     private const float MAX_JUMP_SECONDS = 0.30f;
     private const float MAX_FALL_GRAVITY = JUMP_START_VELOCITY * 1.25f;
