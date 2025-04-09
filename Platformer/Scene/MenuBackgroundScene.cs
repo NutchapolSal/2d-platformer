@@ -19,7 +19,7 @@ public class MenuBackgroundScene : AbstractScene
     private readonly Random _rand = new();
 
     private SceneManager? _sceneManager;
-    private Func<AbstractScene> _sceneMaker;
+    private readonly Func<AbstractScene> _sceneMaker;
 
     public MenuBackgroundScene() : this(() => new MenuScene())
     {
