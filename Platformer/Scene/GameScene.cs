@@ -39,6 +39,7 @@ public class GameScene : AbstractScene
     private Vector2 _targetLookAtPos;
 
     private TimeSpan? _deathTime;
+    private SaveData? _saveData;
 
 
     public GameScene() : base()
@@ -103,8 +104,18 @@ public class GameScene : AbstractScene
         return _worldData.StartPlayerSpawnPosition;
     }
 
-    public override void Initialize(Game game)
+    public override void Initialize(Game game, SaveData sd)
     {
+        _saveData = sd;
+        sd.BeginTransaction();
+        foreach (var child in children)
+        {
+            if (child is Token token)
+            {
+                token.PreviouslyCollected = sd.IsTokenCollected(token.Guid);
+            }
+        }
+        sd.CommitTransaction();
     }
 
     public override void LoadContent(ContentManager content)
@@ -225,6 +236,7 @@ public class GameScene : AbstractScene
 
     private void ProcessPlayerStuff(GameTime gameTime)
     {
+        Debug.Assert(_saveData is not null, "SaveData should be available.");
         _lastCollidedBox = null;
         foreach (var child in children)
         {
@@ -242,6 +254,7 @@ public class GameScene : AbstractScene
                 {
                     _tokenSfx?.Play();
                     token.Destroy();
+                    _saveData.SetTokenCollected(token.Guid);
                 }
             }
         }

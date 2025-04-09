@@ -25,9 +25,9 @@ public class MenuBackgroundScene : AbstractScene
     {
     }
 
-    public override void Initialize(Game game)
+    public override void Initialize(Game game, SaveData sd)
     {
-        _sceneManager = new SceneManager(game, new MenuScene());
+        _sceneManager = new SceneManager(game, sd, new MenuScene());
         _sceneManager.UpperSceneChanged += ChangeUpperScene;
 
         _sceneManager.Initialize();

@@ -14,6 +14,9 @@ public class Game1 : Game
     private Vector2 _screenCenter;
 
     public static readonly Point FRAME_SIZE = new(75, 50);
+
+    private readonly SaveData _saveData;
+
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this)
@@ -28,7 +31,10 @@ public class Game1 : Game
         IsFixedTimeStep = true;
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 120.0);
 
-        _sceneManager = new SceneManager(this, new GameScene());
+        // there will be only one save data
+        _saveData = new(1);
+
+        _sceneManager = new SceneManager(this, _saveData, new GameScene());
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
@@ -71,7 +77,7 @@ public class Game1 : Game
         GraphicsDevice.Clear(_sceneManager.GetBackgroundColor());
 
         // TODO: remove PointClamp when high res textures are in
-        _spriteBatch.Begin();
+        _spriteBatch.Begin(blendState: BlendState.AlphaBlend);
         _sceneManager.Draw(_spriteBatch, gameTime);
         _spriteBatch.End();
         _sceneManager.DrawMyra()?.Render();
@@ -88,5 +94,11 @@ public class Game1 : Game
         GameObject.PIXELS_PER_UNIT = Math.Min((float)Window.ClientBounds.Width / FRAME_SIZE.X, (float)Window.ClientBounds.Height / FRAME_SIZE.Y);
 
         Window.ClientSizeChanged += Window_ClientSizeChanged;
+    }
+
+    protected override void EndRun()
+    {
+        _saveData.Close();
+        base.EndRun();
     }
 }

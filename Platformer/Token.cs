@@ -9,7 +9,9 @@ namespace Platformer;
 public class Token : PlatformerObject
 {
     private AnimatedTexture2D? _sprite;
+    private AnimatedTexture2D? _spriteCollected;
     public readonly Guid Guid;
+    public bool PreviouslyCollected;
     public Token(TileMap referenceMap, Guid guid) : base(referenceMap)
     {
         Size = new Vector2(2f, 2f);
@@ -19,9 +21,11 @@ public class Token : PlatformerObject
 
     public override void LoadContent(ContentManager content)
     {
-        _texture = content.Load<Texture2D>("Graphics/rect-cornered");
+        base.LoadContent(content);
         var tex = content.Load<Texture2D>("Graphics/token");
+        var texCollected = content.Load<Texture2D>("Graphics/token-collected");
         _sprite = new AnimatedTexture2D(tex, 2, 3, 0.08f, true);
+        _spriteCollected = new AnimatedTexture2D(texCollected, 2, 3, 0.08f, true);
     }
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
@@ -31,11 +35,12 @@ public class Token : PlatformerObject
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
-        Debug.Assert(_sprite != null, "Token sprite sheet should be loaded");
-
         base.Draw(spriteBatch, gameTime);
 
-        _sprite.Draw(
+        Debug.Assert(_sprite != null, "Token sprite sheet should be loaded");
+        Debug.Assert(_spriteCollected != null, "Token sprite sheet should be loaded");
+
+        (PreviouslyCollected ? _spriteCollected : _sprite).Draw(
             spriteBatch,
             gameTime,
             ScreenPosition,

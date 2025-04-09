@@ -17,7 +17,7 @@ public class MenuScene : AbstractScene
     {
     }
 
-    public override void Initialize(Game game)
+    public override void Initialize(Game game, SaveData sd)
     {
         _game = game;
     }

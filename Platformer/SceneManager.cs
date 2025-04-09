@@ -10,13 +10,15 @@ namespace Platformer;
 public class SceneManager
 {
     private readonly Game _game;
+    private readonly SaveData _saveData;
     private bool _justChangedScene;
     public AbstractScene CurrentScene { get; private set; }
     public event SceneChangedHandler? UpperSceneChanged;
 
-    public SceneManager(Game game, AbstractScene scene)
+    public SceneManager(Game game, SaveData saveData, AbstractScene scene)
     {
         _game = game;
+        _saveData = saveData;
         CurrentScene = scene;
         CurrentScene.SceneChanged += ChangeScene;
         CurrentScene.UpperSceneChanged += ChangeUpperScene;
@@ -32,7 +34,7 @@ public class SceneManager
         CurrentScene.SceneChanged += ChangeScene;
         CurrentScene.UpperSceneChanged += ChangeUpperScene;
 
-        CurrentScene.Initialize(_game);
+        CurrentScene.Initialize(_game, _saveData);
         CurrentScene.LoadContent(_game.Content);
         _justChangedScene = true;
     }
@@ -46,7 +48,7 @@ public class SceneManager
 
     public void Initialize()
     {
-        CurrentScene.Initialize(_game);
+        CurrentScene.Initialize(_game, _saveData);
     }
 
     public void LoadContent(ContentManager content)

@@ -23,7 +23,7 @@ public abstract class AbstractScene : GameObject
         UpperSceneChanged?.Invoke(newScene);
     }
 
-    public abstract void Initialize(Game game);
+    public abstract void Initialize(Game game, SaveData sd);
 
     public virtual Desktop? DrawMyra()
     {
