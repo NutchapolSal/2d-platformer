@@ -76,7 +76,7 @@ public class WorldData
         var map = new int[totalHeight, totalWidth];
         var rooms = new List<RoomData>();
         Vector2? helperPlayerSpawnPosition = null;
-        Vector2? startPlayerSpawnPosition;
+        Vector2? startPlayerSpawnPosition = null;
 
 
         foreach (var level in world.Levels)
@@ -179,9 +179,15 @@ public class WorldData
             rooms.Add(room);
         }
 
+        if (startPlayerSpawnPosition is not Vector2 spsp)
+        {
+            throw new Exception("No player spawn position found in the level.");
+        }
+
         return new WorldData(map, mapTopLeftOffset, rooms)
         {
-            HelperPlayerSpawnPosition = helperPlayerSpawnPosition
+            HelperPlayerSpawnPosition = helperPlayerSpawnPosition,
+            StartPlayerSpawnPosition = spsp
         };
     }
 }
