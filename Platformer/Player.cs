@@ -37,6 +37,7 @@ public class Player : PlatformerObject
     private const float JUMP_RELEASE_PULL_FACTOR = 0.1f; // smaller = more pull
     private const float JUMP_GRACE_TIME = 0.1f;  // AKA coyote time
     private const float INPUT_JUMP_BUFFER_TIME = 0.1f;
+    private const float INPUT_BOX_GRAB_BUFFER_TIME = 0.15f;
 
     private const float INPUT_SPEED = 30f;
     private const float INPUT_PULL_FACTOR = 0.2f; // smaller = more pull
@@ -87,6 +88,9 @@ public class Player : PlatformerObject
     private float _wallClimbInputVY = 0;
     private float _forcedMoveXTimer = 0;
     private float _forcedMoveX = 0;
+
+    private bool _autoBoxGrab = false;
+    private float _autoBoxGrabTimer = 0;
 
     private String _animationName = "";
 
@@ -146,6 +150,9 @@ public class Player : PlatformerObject
             _grabbedBox = _grabbedBox,
             _isGrabbingWall = _isGrabbingWall,
             _wallGrabStamina = _wallGrabStamina,
+
+            _autoBoxGrab = _autoBoxGrab,
+            _autoBoxGrabTimer = _autoBoxGrabTimer,
         };
         return copy;
     }
@@ -153,7 +160,7 @@ public class Player : PlatformerObject
     // ToString
     public override string ToString()
     {
-        return $"{Position}\t{Velocity}\t{_isOnGround}\t{_justHitGround}\t{_isOnWall}\t{_isOnLeftWall}\t{_isOnRightWall}\t{_isPushingWall}\t{_throwRightOnNeutral}\t{_isJumping}\t{_isRunning}\t{_lastPushingWall}\t{_jumpStartHeight}\t{_jumpStartTime}\t{_autoJump}\t{_drawFlipped}\t{_jumpVY}\t{_jumpGraceTimer}\t{_autoJumpTimer}\t{_gravityVY}\t{_inputVX}\t{_wallClimbInputVY}\t{_forcedMoveXTimer}\t{_forcedMoveX}\t{_animationName}\t{_grabbedBox}\t{_isGrabbingWall}\t{_wallGrabStamina}";
+        return $"{Position}\t{Velocity}\t{_isOnGround}\t{_justHitGround}\t{_isOnWall}\t{_isOnLeftWall}\t{_isOnRightWall}\t{_isPushingWall}\t{_throwRightOnNeutral}\t{_isJumping}\t{_isRunning}\t{_lastPushingWall}\t{_jumpStartHeight}\t{_jumpStartTime}\t{_autoJump}\t{_drawFlipped}\t{_jumpVY}\t{_jumpGraceTimer}\t{_autoJumpTimer}\t{_gravityVY}\t{_inputVX}\t{_wallClimbInputVY}\t{_forcedMoveXTimer}\t{_forcedMoveX}\t{_animationName}\t{_grabbedBox}\t{_isGrabbingWall}\t{_wallGrabStamina}\t{_autoBoxGrab}\t{_autoBoxGrabTimer}";
     }
 
     public override void ResetState()
@@ -178,6 +185,9 @@ public class Player : PlatformerObject
         _grabbedBox = null;
         _isGrabbingWall = false;
         _wallGrabStamina = 1f;
+
+        _autoBoxGrab = false;
+        _autoBoxGrabTimer = 0;
     }
 
     public override void Destroy()
@@ -299,7 +309,7 @@ public class Player : PlatformerObject
 
         ProcessWallGrab(gameTime, actions, pActions);
 
-        if (actions.Grab && _grabbedBox == null && !_isGrabbingWall)
+        if ((pActions.Grab || (_autoBoxGrab && 0 < _autoBoxGrabTimer)) && _grabbedBox == null && !_isGrabbingWall)
         {
             var boxFound = _findBox.Invoke();
             if (boxFound != null)
@@ -307,25 +317,39 @@ public class Player : PlatformerObject
                 _grabbedBox = boxFound;
                 _grabbedBox.ActivateHold();
             }
+            else
+            {
+                if (pActions.Grab)
+                {
+                    _autoBoxGrab = true;
+                    _autoBoxGrabTimer = INPUT_BOX_GRAB_BUFFER_TIME;
+                }
+            }
         }
 
-        if (actions.Grab && _grabbedBox is Box box)
+        if (_autoBoxGrab)
+        {
+            _autoBoxGrabTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_autoBoxGrabTimer < 0)
+            {
+                _autoBoxGrab = false;
+            }
+        }
+
+        if ((actions.Grab || _autoBoxGrab) && _grabbedBox is Box box)
         {
             var boxTargetPos = Position;
             boxTargetPos.Y -= Size.Y;
             box.TargetPosition = boxTargetPos;
         }
 
-        if (rActions.Grab)
+        if (!(actions.Grab || _autoBoxGrab) && _grabbedBox != null)
         {
-            if (_grabbedBox != null)
-            {
-                var throwV = aimVector * BOX_THROW_VELOCITY;
-                throwV.Y -= BOX_THROW_UP_VELOCITY;
-                _grabbedBox.DeactivateHold(throwV);
-                _grabbedBox = null;
-                _throwSfx?.Play();
-            }
+            var throwV = aimVector * BOX_THROW_VELOCITY;
+            throwV.Y -= BOX_THROW_UP_VELOCITY;
+            _grabbedBox.DeactivateHold(throwV);
+            _grabbedBox = null;
+            _throwSfx?.Play();
         }
 
         bool standing = (_isOnGround && !_isRunning && !_isPushingWall && MathF.Abs(Velocity.X) <= SKIDDING_THRESHOLD);
