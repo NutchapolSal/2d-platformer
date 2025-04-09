@@ -15,6 +15,7 @@ namespace Platformer.Scene;
 public class GameScene : AbstractScene
 {
     private const float CAMERA_PULL_FACTOR = 0.1f;
+    private const float CAMERA_PLAYER_FOCUS_PULL_FACTOR = 0.3f;
     private VerticalStackPanel _pauseMenu;
 
     private Desktop? _desktop;
@@ -25,14 +26,19 @@ public class GameScene : AbstractScene
     private Player _player;
     private bool _paused;
     private Label _actionsDebugLabel;
+    private Label _roomDebugLabel;
     private WorldData _worldData;
     private Box? _lastCollidedBox;
 
     private SoundEffect? _tokenSfx;
 
     private Widget? _debugMenu;
-    private RoomData? _currentRoom;
+    private RoomData? _lastInRoom;
+    private bool _playerTouchingVoid;
+
     private Vector2 _targetLookAtPos;
+
+    private TimeSpan? _deathTime;
 
 
     public GameScene() : base()
@@ -58,8 +64,10 @@ public class GameScene : AbstractScene
         var world = data.LoadSingleWorld();
         Debug.Assert(world != null, "World should be available.");
         _worldData = WorldData.FromLDtk(data.Defs, world);
-        _tileMap = new TileMap(_worldData.EntireMap);
-        _tileMap.TopLeftOffset = _worldData.MapTopLeftOffset;
+        _tileMap = new TileMap(_worldData.EntireMap)
+        {
+            TopLeftOffset = _worldData.MapTopLeftOffset
+        };
         _player = new Cameraman(_tileMap, FindBox, Actions.GetState);
         children = [
             _tileMap,
@@ -82,10 +90,17 @@ public class GameScene : AbstractScene
                 children.Add(v.Invoke(_tileMap));
             }
         }
+        _player.Position = GetSpawnPos();
+    }
+
+    private Vector2 GetSpawnPos()
+    {
         if (DebugOptions.LDTK_MAPPING_HELPERS && _worldData.HelperPlayerSpawnPosition is Vector2 pos)
         {
-            _player.Position = pos;
+            return pos;
         }
+
+        return _worldData.StartPlayerSpawnPosition;
     }
 
     public override void Initialize(Game game)
@@ -124,12 +139,27 @@ public class GameScene : AbstractScene
             Visible = false,
         };
 
+        var debugLabelsPanel = new VerticalStackPanel
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+
         _actionsDebugLabel = new Label
         {
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Top,
             Text = "",
         };
+        debugLabelsPanel.Widgets.Add(_actionsDebugLabel);
+
+        _roomDebugLabel = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Text = "",
+        };
+        debugLabelsPanel.Widgets.Add(_roomDebugLabel);
 
         _debugMenu = DebugMenu.CreateDebugMenu();
 
@@ -140,7 +170,7 @@ public class GameScene : AbstractScene
             Widgets =
             {
                 _pauseMenu,
-                _actionsDebugLabel,
+                debugLabelsPanel,
                 _debugMenu
             }
         };
@@ -186,14 +216,14 @@ public class GameScene : AbstractScene
 
         Position = Vector2.Lerp(-_targetLookAtPos, Position, MathF.Pow(CAMERA_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
 
-        ProcessPlayerCollision();
+        ProcessPlayerStuff(gameTime);
 
         UpdateChildren(gameTime);
         UpdatePendingAndDestroyedChildren();
 
     }
 
-    private void ProcessPlayerCollision()
+    private void ProcessPlayerStuff(GameTime gameTime)
     {
         _lastCollidedBox = null;
         foreach (var child in children)
@@ -216,7 +246,129 @@ public class GameScene : AbstractScene
             }
         }
 
-        _currentRoom = null;
+        ProcessPlayerCurrentRoomAndVoid(gameTime);
+
+        if (Game1.FRAME_SIZE.X / 12f < MathF.Abs(_targetLookAtPos.X - _player.Position.X))
+        {
+            _targetLookAtPos.X = float.Lerp(_player.Position.X, _targetLookAtPos.X, MathF.Pow(CAMERA_PLAYER_FOCUS_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+        }
+        if (Game1.FRAME_SIZE.Y / 12f < MathF.Abs(_targetLookAtPos.Y - _player.Position.Y))
+        {
+            _targetLookAtPos.Y = float.Lerp(_player.Position.Y, _targetLookAtPos.Y, MathF.Pow(CAMERA_PLAYER_FOCUS_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+        }
+        if (_lastInRoom is RoomData r)
+        {
+            var targetCenter = (r.Position + r.BottomRight) / 2;
+            if (r.BottomRight.X - r.Position.X < Game1.FRAME_SIZE.X)
+            {
+                _targetLookAtPos.X = targetCenter.X;
+            }
+            else
+            {
+                if (_targetLookAtPos.X < r.Position.X + (Game1.FRAME_SIZE.X / 2f))
+                {
+                    _targetLookAtPos.X = r.Position.X + (Game1.FRAME_SIZE.X / 2f);
+                }
+                else if (_targetLookAtPos.X > r.BottomRight.X - (Game1.FRAME_SIZE.X / 2f))
+                {
+                    _targetLookAtPos.X = r.BottomRight.X - (Game1.FRAME_SIZE.X / 2f);
+                }
+            }
+            if (r.BottomRight.Y - r.Position.Y < Game1.FRAME_SIZE.Y)
+            {
+                _targetLookAtPos.Y = targetCenter.Y;
+            }
+            else
+            {
+                if (_targetLookAtPos.Y < r.Position.Y + (Game1.FRAME_SIZE.Y / 2f))
+                {
+                    _targetLookAtPos.Y = r.Position.Y + (Game1.FRAME_SIZE.Y / 2f);
+                }
+                else if (_targetLookAtPos.Y > r.BottomRight.Y - (Game1.FRAME_SIZE.Y / 2f))
+                {
+                    _targetLookAtPos.Y = r.BottomRight.Y - (Game1.FRAME_SIZE.Y / 2f);
+                }
+            }
+        }
+
+        if (_deathTime is TimeSpan dt)
+        {
+            if (gameTime.TotalGameTime - dt > TimeSpan.FromSeconds(1) || Actions.GetPressingState().Jump)
+            {
+                // TODO: handle death
+            }
+        }
+    }
+
+    private void ProcessPlayerCurrentRoomAndVoid(GameTime gameTime)
+    {
+        if (_lastInRoom is null)
+        {
+            var room = FindPlayerRoomByPos();
+            if (room is not null) { _lastInRoom = room; }
+            return;
+        }
+        else
+        {
+            if (!_playerTouchingVoid)
+            {
+                if (CheckPlayerPosStillInsideRoom())
+                {
+                    return;
+                }
+
+                var room = FindPlayerRoomByPos();
+                if (room is not null)
+                {
+                    _lastInRoom = room;
+                    return;
+                }
+            }
+            else
+            {
+                if (CheckPlayerPosStillInsideRoom())
+                {
+                    _playerTouchingVoid = false;
+                    return;
+                }
+            }
+        }
+
+        if (CheckPlayerStillCollidesRoom())
+        {
+            _playerTouchingVoid = true;
+            return;
+        }
+
+        if (_deathTime is not null) { return; }
+
+        _deathTime = gameTime.TotalGameTime;
+    }
+
+    private bool CheckPlayerPosStillInsideRoom()
+    {
+        Debug.Assert(_lastInRoom is not null, "Last room should be available.");
+        return _player.CheckPositionInsideAABB(
+            _lastInRoom.Position.Y,
+            _lastInRoom.BottomRight.Y,
+            _lastInRoom.Position.X,
+            _lastInRoom.BottomRight.X
+        );
+    }
+
+    private bool CheckPlayerStillCollidesRoom()
+    {
+        Debug.Assert(_lastInRoom is not null, "Last room should be available.");
+        return _player.CheckAABBCollision(
+            _lastInRoom.Position.Y,
+            _lastInRoom.BottomRight.Y,
+            _lastInRoom.Position.X,
+            _lastInRoom.BottomRight.X
+        );
+    }
+
+    private RoomData? FindPlayerRoomByPos()
+    {
         foreach (var room in _worldData.Rooms)
         {
             if (_player.CheckPositionInsideAABB(
@@ -226,19 +378,10 @@ public class GameScene : AbstractScene
                 room.BottomRight.X
             ))
             {
-                _currentRoom = room;
-                break;
+                return room;
             }
         }
-        if (_currentRoom is RoomData r)
-        {
-            var targetCenter = (r.Position + r.BottomRight) / 2;
-            _targetLookAtPos = targetCenter;
-        }
-        else
-        {
-            _targetLookAtPos = _player.Position;
-        }
+        return null;
     }
 
     private Box? FindBox()
@@ -258,6 +401,26 @@ public class GameScene : AbstractScene
     {
         _actionsDebugLabel.Visible = DebugOptions.SHOW_ACTIONS;
         _actionsDebugLabel.Text = $"{Actions.GetState()}\n{Actions.GetPressingState()}\n{Actions.GetReleasingState()}";
+
+        _roomDebugLabel.Visible = DebugOptions.SHOW_ROOM_DETAILS;
+        _roomDebugLabel.Text = "Room: ";
+
+        if (_lastInRoom is RoomData r)
+        {
+            _roomDebugLabel.Text += $"{r.Name}";
+            if (_playerTouchingVoid)
+            {
+                _roomDebugLabel.Text += " +Void";
+            }
+        }
+        else
+        {
+            _roomDebugLabel.Text += "-";
+        }
+        if (_deathTime is not null)
+        {
+            _roomDebugLabel.Text += " +Death";
+        }
         return _desktop;
     }
 

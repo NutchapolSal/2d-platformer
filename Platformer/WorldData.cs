@@ -37,6 +37,7 @@ public class WorldData
     public Point MapTopLeftOffset { get; private set; }
     public List<RoomData> Rooms;
     public Vector2? HelperPlayerSpawnPosition;
+    public Vector2 StartPlayerSpawnPosition;
 
     public WorldData(int[,] map, Point mapTopLeftOffset, List<RoomData> rooms)
     {
@@ -75,6 +76,8 @@ public class WorldData
         var map = new int[totalHeight, totalWidth];
         var rooms = new List<RoomData>();
         Vector2? helperPlayerSpawnPosition = null;
+        Vector2? startPlayerSpawnPosition;
+
 
         foreach (var level in world.Levels)
         {
@@ -120,6 +123,10 @@ public class WorldData
                         if (entity._Identifier == "PlayerSpawn")
                         {
                             room.PlayerSpawnPosition = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y);
+                            if (layer._Identifier == "Level_0")
+                            {
+                                startPlayerSpawnPosition = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y);
+                            }
                         }
                         else if (entity._Identifier == "HelperPlayerSpawn")
                         {

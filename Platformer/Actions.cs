@@ -121,7 +121,9 @@ public static class Actions
             Up = cur.Up && !prev.Up,
             Down = cur.Down && !prev.Down,
             Grab = cur.Grab && !prev.Grab,
-            Back = cur.Back && !prev.Back
+            Back = cur.Back && !prev.Back,
+            DebugRefresh = cur.DebugRefresh && !prev.DebugRefresh,
+            DebugMenu = cur.DebugMenu && !prev.DebugMenu
         };
     }
 
@@ -135,7 +137,9 @@ public static class Actions
             Up = !cur.Up && prev.Up,
             Down = !cur.Down && prev.Down,
             Grab = !cur.Grab && prev.Grab,
-            Back = !cur.Back && prev.Back
+            Back = !cur.Back && prev.Back,
+            DebugRefresh = !cur.DebugRefresh && prev.DebugRefresh,
+            DebugMenu = !cur.DebugMenu && prev.DebugMenu
         };
     }
 

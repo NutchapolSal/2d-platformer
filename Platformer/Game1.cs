@@ -13,12 +13,13 @@ public class Game1 : Game
     private readonly SceneManager _sceneManager;
     private Vector2 _screenCenter;
 
+    public static readonly Point FRAME_SIZE = new(75, 50);
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this)
         {
-            PreferredBackBufferWidth = (int)(75 * GameObject.PIXELS_PER_UNIT),
-            PreferredBackBufferHeight = (int)(50 * GameObject.PIXELS_PER_UNIT),
+            PreferredBackBufferWidth = (int)(FRAME_SIZE.X * GameObject.PIXELS_PER_UNIT),
+            PreferredBackBufferHeight = (int)(FRAME_SIZE.Y * GameObject.PIXELS_PER_UNIT),
 
             // change framerate to vsync
             SynchronizeWithVerticalRetrace = false
@@ -84,7 +85,7 @@ public class Game1 : Game
 
         _screenCenter = new Vector2(Window.ClientBounds.Width / 2, Window.ClientBounds.Height / 2);
 
-        GameObject.PIXELS_PER_UNIT = Math.Min(Window.ClientBounds.Width / 75f, Window.ClientBounds.Height / 50f);
+        GameObject.PIXELS_PER_UNIT = Math.Min((float)Window.ClientBounds.Width / FRAME_SIZE.X, (float)Window.ClientBounds.Height / FRAME_SIZE.Y);
 
         Window.ClientSizeChanged += Window_ClientSizeChanged;
     }
