@@ -30,7 +30,7 @@ public class Cameraman : Player
             }
             else
             {
-                record?.WriteToFile("test.replay");
+                record?.WriteToFile($"{Guid.NewGuid()}.replay");
             }
         }
         if (isRecording)
