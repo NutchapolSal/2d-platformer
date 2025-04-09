@@ -135,7 +135,7 @@ public class Player : PlatformerObject
 
     public override void LoadContent(ContentManager content)
     {
-        _texture = content.Load<Texture2D>("Graphics/rect-cornered");
+        base.LoadContent(content);
 
         _sprite = new AnimatedSprite(content.Load<Texture2D>("Graphics/player_spritesheet"), 6, 6);
         _sprite.DefineAnimation("standing", (0, 0));
