@@ -95,6 +95,7 @@ public class Player : PlatformerObject
 
     public delegate Box? BoxRequestHandler();
     private readonly BoxRequestHandler _findBox;
+    public bool Dead { private set; get; }
 
     public Player(TileMap referenceMap, BoxRequestHandler findBox, Func<ActionsState> actionStrategy) : base(referenceMap)
     {
@@ -178,7 +179,7 @@ public class Player : PlatformerObject
 
         base.Update(gameTime, parentTranslate);
 
-        actions = _actionStrategy.Invoke();
+        actions = !Dead ? _actionStrategy.Invoke() : ActionsState.DEFAULT;
         var pActions = Actions.ComputePressingState(_prevActions, actions);
         var rActions = Actions.ComputeReleasingState(_prevActions, actions);
         _prevActions = actions;
@@ -471,5 +472,11 @@ public class Player : PlatformerObject
             spriteBatch.DrawString(_debugFont, _animationName, new Vector2(ScreenPosition.X, ScreenPosition.Y + 64), Color.LightSeaGreen);
             spriteBatch.DrawString(_debugFont, _wallGrabStamina.ToString(), new Vector2(ScreenPosition.X, ScreenPosition.Y + 96), Color.LightBlue);
         }
+    }
+
+    public void Die()
+    {
+        Dead = true;
+        // _animationName = "i used to be a parkourer like you. then i took a box in the face";
     }
 }

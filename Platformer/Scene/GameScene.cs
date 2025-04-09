@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using LDtk;
@@ -41,6 +42,10 @@ public class GameScene : AbstractScene
     private TimeSpan? _deathTime;
     private SaveData? _saveData;
 
+    private List<ReplayPlayer> _ghosts = new();
+
+    private const float BOX_PWNING_V_SQUARED = 5f * 5f;
+
 
     public GameScene() : base()
     {
@@ -73,12 +78,22 @@ public class GameScene : AbstractScene
         children = [
             _tileMap,
             _player,
+            // new ReplayPlayer("Content/Ghosts/test.replay", _tileMap, FindBox),
         ];
-        if (File.Exists("test.replay"))
+        // if (File.Exists("test.replay"))
+        // {
+        //     var replayPlayer = new ReplayPlayer("test.replay", _tileMap, FindBox);
+        //     children.Add(replayPlayer);
+        // }
+        // read Content/Ghosts directory and create ReplayPlayer for each of them
+        var ghostFiles = Directory.GetFiles("Content/Ghosts", "*.replay");
+        foreach (var ghostFile in ghostFiles)
         {
-            var replayPlayer = new ReplayPlayer("test.replay", _tileMap, FindBox);
+            var replayPlayer = new ReplayPlayer(ghostFile, _tileMap, () => null);
             children.Add(replayPlayer);
+            _ghosts.Add(replayPlayer);
         }
+
         foreach (var room in _worldData.Rooms)
         {
             if (room.Name == "Level_0")
@@ -92,6 +107,7 @@ public class GameScene : AbstractScene
             }
         }
         _player.Position = GetSpawnPos();
+        Position = -_player.Position;
     }
 
     private Vector2 GetSpawnPos()
@@ -228,10 +244,28 @@ public class GameScene : AbstractScene
         Position = Vector2.Lerp(-_targetLookAtPos, Position, MathF.Pow(CAMERA_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
 
         ProcessPlayerStuff(gameTime);
+        ProcessGhostPwning();
 
         UpdateChildren(gameTime);
         UpdatePendingAndDestroyedChildren();
 
+    }
+
+    private void ProcessGhostPwning()
+    {
+        foreach (var child in children)
+        {
+            if (child is Box box && !box.IsHeld && BOX_PWNING_V_SQUARED < box.Velocity.LengthSquared())
+            {
+                foreach (var replayPlayer in _ghosts)
+                {
+                    if (box.CheckObjectCollision(replayPlayer))
+                    {
+                        replayPlayer.Die();
+                    }
+                }
+            }
+        }
     }
 
     private void ProcessPlayerStuff(GameTime gameTime)
