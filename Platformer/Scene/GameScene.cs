@@ -15,6 +15,7 @@ namespace Platformer.Scene;
 public class GameScene : AbstractScene
 {
     private const float CAMERA_PULL_FACTOR = 0.1f;
+    private const float CAMERA_PLAYER_FOCUS_PULL_FACTOR = 0.3f;
     private VerticalStackPanel _pauseMenu;
 
     private Desktop? _desktop;
@@ -34,6 +35,7 @@ public class GameScene : AbstractScene
     private Widget? _debugMenu;
     private RoomData? _lastInRoom;
     private bool _playerTouchingVoid;
+
     private Vector2 _targetLookAtPos;
 
     private TimeSpan? _deathTime;
@@ -246,14 +248,47 @@ public class GameScene : AbstractScene
 
         ProcessPlayerCurrentRoomAndVoid(gameTime);
 
+        if (Game1.FRAME_SIZE.X / 12f < MathF.Abs(_targetLookAtPos.X - _player.Position.X))
+        {
+            _targetLookAtPos.X = float.Lerp(_player.Position.X, _targetLookAtPos.X, MathF.Pow(CAMERA_PLAYER_FOCUS_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+        }
+        if (Game1.FRAME_SIZE.Y / 12f < MathF.Abs(_targetLookAtPos.Y - _player.Position.Y))
+        {
+            _targetLookAtPos.Y = float.Lerp(_player.Position.Y, _targetLookAtPos.Y, MathF.Pow(CAMERA_PLAYER_FOCUS_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
+        }
         if (_lastInRoom is RoomData r)
         {
             var targetCenter = (r.Position + r.BottomRight) / 2;
-            _targetLookAtPos = targetCenter;
-        }
-        else
-        {
-            _targetLookAtPos = _player.Position;
+            if (r.BottomRight.X - r.Position.X < Game1.FRAME_SIZE.X)
+            {
+                _targetLookAtPos.X = targetCenter.X;
+            }
+            else
+            {
+                if (_targetLookAtPos.X < r.Position.X + (Game1.FRAME_SIZE.X / 2f))
+                {
+                    _targetLookAtPos.X = r.Position.X + (Game1.FRAME_SIZE.X / 2f);
+                }
+                else if (_targetLookAtPos.X > r.BottomRight.X - (Game1.FRAME_SIZE.X / 2f))
+                {
+                    _targetLookAtPos.X = r.BottomRight.X - (Game1.FRAME_SIZE.X / 2f);
+                }
+            }
+            if (r.BottomRight.Y - r.Position.Y < Game1.FRAME_SIZE.Y)
+            {
+                _targetLookAtPos.Y = targetCenter.Y;
+            }
+            else
+            {
+                if (_targetLookAtPos.Y < r.Position.Y + (Game1.FRAME_SIZE.Y / 2f))
+                {
+                    _targetLookAtPos.Y = r.Position.Y + (Game1.FRAME_SIZE.Y / 2f);
+                }
+                else if (_targetLookAtPos.Y > r.BottomRight.Y - (Game1.FRAME_SIZE.Y / 2f))
+                {
+                    _targetLookAtPos.Y = r.BottomRight.Y - (Game1.FRAME_SIZE.Y / 2f);
+                }
+            }
         }
 
         if (_deathTime is TimeSpan dt)
