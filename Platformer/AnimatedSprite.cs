@@ -14,10 +14,10 @@ public class AnimatedSprite
         public bool IsLooping;
     }
 
-    private Texture2D _spriteSheet;
-    private int hFrames, vFrames;
+    private readonly Texture2D _spriteSheet;
+    private readonly int hFrames, vFrames;
     public readonly int CellWidth, CellHeight;
-    private Dictionary<string, AnimationProps> _animation;
+    private readonly Dictionary<string, AnimationProps> _animation;
     private AnimationProps? _currentAnimation;
     private string _currentAnimationName = "";
     private float _elapsedTime;
@@ -35,10 +35,10 @@ public class AnimatedSprite
         this.vFrames = vFrames;
         CellWidth = _spriteSheet.Width / hFrames;
         CellHeight = _spriteSheet.Height / vFrames;
-        _animation = new();
+        _animation = [];
     }
 
-    private Rectangle _getRectFromAtlas((int X, int Y) atlas)
+    private Rectangle GetRectFromAtlas((int X, int Y) atlas)
     {
         return new Rectangle(CellWidth * atlas.X, CellHeight * atlas.Y, CellWidth, CellHeight);
     }
@@ -47,7 +47,7 @@ public class AnimatedSprite
     {
         var props = new AnimationProps()
         {
-            Rects = new List<Rectangle> { _getRectFromAtlas(frameAtlas) },
+            Rects = [GetRectFromAtlas(frameAtlas)],
             Duration = 1f,
             IsLooping = true
         };
@@ -59,7 +59,7 @@ public class AnimatedSprite
         var spriteFrames = new List<Rectangle>();
         foreach (var atlas in frameAtlases)
         {
-            spriteFrames.Add(_getRectFromAtlas(atlas));
+            spriteFrames.Add(GetRectFromAtlas(atlas));
         }
         var props = new AnimationProps()
         {

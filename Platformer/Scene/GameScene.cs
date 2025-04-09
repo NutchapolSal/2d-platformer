@@ -17,18 +17,18 @@ public class GameScene : AbstractScene
 {
     private const float CAMERA_PULL_FACTOR = 0.1f;
     private const float CAMERA_PLAYER_FOCUS_PULL_FACTOR = 0.3f;
-    private VerticalStackPanel _pauseMenu;
+    private VerticalStackPanel? _pauseMenu;
 
     private Desktop? _desktop;
 
     public override Color BackgroundColor => new(49, 54, 56);
 
-    private TileMap _tileMap;
-    private Player _player;
+    private readonly TileMap _tileMap;
+    private readonly Player _player;
     private bool _paused;
-    private Label _actionsDebugLabel;
-    private Label _roomDebugLabel;
-    private WorldData _worldData;
+    private Label? _actionsDebugLabel;
+    private Label? _roomDebugLabel;
+    private readonly WorldData _worldData;
     private Box? _lastCollidedBox;
 
     private SoundEffect? _tokenSfx;
@@ -42,7 +42,7 @@ public class GameScene : AbstractScene
     private TimeSpan? _deathTime;
     private SaveData? _saveData;
 
-    private List<ReplayPlayer> _ghosts = new();
+    private readonly List<ReplayPlayer> _ghosts = [];
 
     private const float BOX_PWNING_V_SQUARED = 5f * 5f;
 
@@ -204,12 +204,14 @@ public class GameScene : AbstractScene
 
     private void Pause()
     {
+        Debug.Assert(_pauseMenu is not null, "Pause menu should be loaded.");
         _paused = true;
         _pauseMenu.Visible = true;
     }
 
     private void Unpause()
     {
+        Debug.Assert(_pauseMenu is not null, "Pause menu should be loaded.");
         _paused = false;
         _pauseMenu.Visible = false;
     }
@@ -448,6 +450,10 @@ public class GameScene : AbstractScene
 
     public override Desktop? DrawMyra()
     {
+        Debug.Assert(_desktop is not null, "Desktop should be loaded.");
+        Debug.Assert(_actionsDebugLabel is not null, "Actions debug label should be loaded.");
+        Debug.Assert(_roomDebugLabel is not null, "Room debug label should be loaded.");
+
         _actionsDebugLabel.Visible = DebugOptions.SHOW_ACTIONS;
         _actionsDebugLabel.Text = $"{Actions.GetState()}\n{Actions.GetPressingState()}\n{Actions.GetReleasingState()}";
 

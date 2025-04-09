@@ -9,7 +9,7 @@ public static class DebugMenu
 
     public static PropertyGrid CreateDebugMenu()
     {
-        PropertyGrid propertyGrid = new PropertyGrid
+        PropertyGrid propertyGrid = new()
         {
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,

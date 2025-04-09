@@ -17,7 +17,6 @@ public class Player : PlatformerObject
     protected Func<ActionsState> _actionStrategy;
     protected ActionsState actions;
     private ActionsState _prevActions;
-    private Vector2 _forcedVelocity;  // Wall jumps, moving obstacles, etc.
 
     private SoundEffectInstance? _runningSfx;
     private SoundEffectInstance? _slidingSfx;
@@ -98,7 +97,7 @@ public class Player : PlatformerObject
     public delegate Box? BoxRequestHandler();
     private readonly BoxRequestHandler _findBox;
     public bool Dead { private set; get; }
-    private List<Player> _previousStatesDebug;
+    private readonly List<Player> _previousStatesDebug = [];
 
     public Player(TileMap referenceMap, BoxRequestHandler findBox, Func<ActionsState> actionStrategy) : base(referenceMap)
     {
@@ -365,7 +364,6 @@ public class Player : PlatformerObject
             {
                 Debug.Print("Player is colliding with tilemap");
             }
-            _previousStatesDebug ??= [];
             _previousStatesDebug.Add(CreateStateCopy());
             if (_previousStatesDebug.Count > 20)
             {

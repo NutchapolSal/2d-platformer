@@ -18,9 +18,9 @@ public class ReplayPlayer : Player
         startingPosition = new Vector2();
         index = 0;
 
-        using (FileStream originalFileStream = new FileStream(filepath, FileMode.Open))
-        using (GZipStream decompressedFileStream = new GZipStream(originalFileStream, CompressionMode.Decompress))
-        using (BinaryReader reader = new BinaryReader(decompressedFileStream))
+        using (FileStream originalFileStream = new(filepath, FileMode.Open))
+        using (GZipStream decompressedFileStream = new(originalFileStream, CompressionMode.Decompress))
+        using (BinaryReader reader = new(decompressedFileStream))
         {
             startingPosition.X = reader.ReadSingle();
             startingPosition.Y = reader.ReadSingle();

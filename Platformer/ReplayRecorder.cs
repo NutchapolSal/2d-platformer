@@ -8,12 +8,12 @@ namespace Platformer;
 public class ReplayRecorder
 {
     private Vector2 startingPosition;
-    private List<byte> frames;
+    private readonly List<byte> frames;
 
     public ReplayRecorder(Vector2 startingPosition)
     {
         this.startingPosition = startingPosition;
-        frames = new();
+        frames = [];
     }
 
     public void Step(ActionsState state)
@@ -23,9 +23,9 @@ public class ReplayRecorder
 
     public void WriteToFile(string filepath)
     {
-        using (FileStream originalFileStream = new FileStream(filepath, FileMode.Create))
-        using (GZipStream compressedFileStream = new GZipStream(originalFileStream, CompressionLevel.SmallestSize))
-        using (BinaryWriter writer = new BinaryWriter(compressedFileStream))
+        using (FileStream originalFileStream = new(filepath, FileMode.Create))
+        using (GZipStream compressedFileStream = new(originalFileStream, CompressionLevel.SmallestSize))
+        using (BinaryWriter writer = new(compressedFileStream))
         {
             writer.Write(startingPosition.X);
             writer.Write(startingPosition.Y);

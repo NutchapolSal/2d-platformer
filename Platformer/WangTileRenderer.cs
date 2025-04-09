@@ -28,7 +28,7 @@ public class WangTileRenderer : GameObject
     ];
 
     private readonly TileMap _map;
-    private Texture2D tileTexture;
+    private readonly Texture2D tileTexture;
     private readonly int _value;
 
     public WangTileRenderer(TileMap map, Texture2D texture, int value)
