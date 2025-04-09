@@ -1,0 +1,77 @@
+// AKA. Dual-Grid tiles
+
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace Platformer;
+
+public class WangTileRenderer : GameObject
+{
+    private static readonly XY[] cornerValueToTileMapping =
+    [
+        new(0, 3),
+        new(3, 3),
+        new(0, 2),
+        new(1, 2),
+        new(0, 0),
+        new(3, 2),
+        new(2, 3),
+        new(3, 1),
+        new(1, 3),
+        new(0, 1),
+        new(1, 0),
+        new(2, 2),
+        new(3, 0),
+        new(2, 0),
+        new(1, 1),
+        new(2, 1),
+    ];
+
+    private readonly TileMap _map;
+    private Texture2D tileTexture;
+    private readonly int _value;
+
+    public WangTileRenderer(TileMap map, Texture2D texture, int value)
+    {
+        _map = map;
+        tileTexture = texture;
+        _value = value;
+    }
+
+    public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
+    {
+        for (var v = 0; v < _map.GetHeight() + 1; v++)
+        {
+            for (var u = 0; u < _map.GetWidth() + 1; u++)
+            {
+                var downRight = _map.GetTile(u, v) == _value ? 1 : 0;
+                var downLeft = _map.GetTile(u - 1, v) == _value ? 1 : 0;
+                var upRight = _map.GetTile(u, v - 1) == _value ? 1 : 0;
+                var upLeft = _map.GetTile(u - 1, v - 1) == _value ? 1 : 0;
+
+                var cornerValue = upLeft * 1 + upRight * 2 + downLeft * 4 + downRight * 8;
+                var (uTile, vTile) = cornerValueToTileMapping[cornerValue];
+
+                var sourceRectangle = new Rectangle(uTile * tileTexture.Width / 4, vTile * tileTexture.Height / 4, tileTexture.Width / 4, tileTexture.Height / 4);
+                var destinationPos = ScreenPositionO(
+                    new Vector2((u + _map.TopLeftOffset.X) * TileMap.TILE_SIZE - TileMap.HALF_TILE_SIZE,
+                    (v + _map.TopLeftOffset.Y) * TileMap.TILE_SIZE - TileMap.HALF_TILE_SIZE)
+                );
+
+                spriteBatch.Draw(
+                    tileTexture,
+                    destinationPos,
+                    sourceRectangle,
+                    Color.White,
+                    0f,
+                    Vector2.Zero,
+                    new Vector2(4f / tileTexture.Width, 4f / tileTexture.Height) * TileMap.TILE_SIZE * GameObject.PIXELS_PER_UNIT,
+                    SpriteEffects.None,
+                    0f
+                );
+            }
+        }
+    }
+
+
+}
