@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace Platformer;
 
@@ -50,6 +51,8 @@ public class ReplayPlayer : Player
     {
         base.LoadContent(content);
 
+        _sprite = new AnimatedSprite(content.Load<Texture2D>("Graphics/player_spritesheet"), 6, 7);
+        DefineAnimationsOnSprite();
         Debug.Assert(_runningSfx != null, "Running sound effect should be loaded");
         Debug.Assert(_slidingSfx != null, "Sliding sound effect should be loaded");
         _runningSfx.Volume = 0.25f;

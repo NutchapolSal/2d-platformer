@@ -9,11 +9,10 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Platformer;
 
-// TODO: make this generally better
 public class Player : PlatformerObject
 {
     protected SpriteFont? _debugFont;
-    private AnimatedSprite? _sprite;
+    protected AnimatedSprite? _sprite;
     protected Func<ActionsState> _actionStrategy;
     protected ActionsState actions;
     private ActionsState _prevActions;
@@ -205,6 +204,20 @@ public class Player : PlatformerObject
         base.LoadContent(content);
 
         _sprite = new AnimatedSprite(content.Load<Texture2D>("Graphics/player_spritesheet_main"), 6, 7);
+        DefineAnimationsOnSprite();
+
+        _debugFont = content.Load<SpriteFont>("Fonts/JetBrains24");
+
+        _runningSfx = content.Load<SoundEffect>("Audio/Sfx/running").CreateInstance();
+        _runningSfx.IsLooped = true;
+        _slidingSfx = content.Load<SoundEffect>("Audio/Sfx/sliding").CreateInstance();
+        _slidingSfx.IsLooped = true;
+        _throwSfx = content.Load<SoundEffect>("Audio/Sfx/throw");
+    }
+
+    protected void DefineAnimationsOnSprite()
+    {
+        Debug.Assert(_sprite != null, "player sprite sheet should be loaded");
         _sprite.DefineAnimation("standing", (0, 0));
         _sprite.DefineAnimation("picking-up", new[] { (1, 0), (2, 0), (3, 0), (4, 0) }, 0.076f);
         _sprite.DefineAnimation("standing-hold", (5, 0));
@@ -223,15 +236,8 @@ public class Player : PlatformerObject
         _sprite.DefineAnimation("pushing-wall", (5, 3));
         _sprite.DefineAnimation("running-hold", new[] { (0, 4), (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (0, 5), (1, 5) }, 0.076f);
         _sprite.DefineAnimation("running", new[] { (2, 5), (3, 5), (4, 5), (5, 5), (0, 6), (1, 6), (2, 6), (3, 6) }, 0.076f);
-
-        _debugFont = content.Load<SpriteFont>("Fonts/JetBrains24");
-
-        _runningSfx = content.Load<SoundEffect>("Audio/Sfx/running").CreateInstance();
-        _runningSfx.IsLooped = true;
-        _slidingSfx = content.Load<SoundEffect>("Audio/Sfx/sliding").CreateInstance();
-        _slidingSfx.IsLooped = true;
-        _throwSfx = content.Load<SoundEffect>("Audio/Sfx/throw");
     }
+
 
     public override void Update(GameTime gameTime, Vector2 parentTranslate)
     {
