@@ -24,12 +24,6 @@ public class GameObject
 
     public Vector2 Velocity;
 
-    // Is this object being updated in main game loop?
-    public bool IsActive { get; set; }
-
-    // Is this object being drawn in main game loop?
-    public bool IsVisible { get; set; }
-
     public bool Destroyed { get; private set; }
 
     protected List<GameObject> children = [];
@@ -45,8 +39,6 @@ public class GameObject
         Rotation = 0.0f;
         Scale = Vector2.One;
         Velocity = Vector2.Zero;
-        IsActive = true;
-        IsVisible = true;
         Destroyed = false;
     }
 
