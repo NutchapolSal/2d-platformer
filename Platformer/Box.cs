@@ -17,6 +17,7 @@ public class Box : PlatformerObject
     private const float FRICTION_FACTOR = 0.2f;
     private float _gravityVY = 0;
     public bool IsHeld { get; private set; } = false;
+    public Vector2? TargetPosition;
 
     public Box(TileMap referenceMap) : base(referenceMap)
     {
@@ -51,7 +52,15 @@ public class Box : PlatformerObject
     {
         base.Update(gameTime, parentTranslate);
 
-        if (IsHeld) { return; }
+        if (IsHeld)
+        {
+            if (TargetPosition is Vector2 tPos)
+            {
+                Velocity = ((tPos - Position) / (float)gameTime.ElapsedGameTime.TotalSeconds) * 0.5f;
+                UpdateVelocity(gameTime);
+            }
+            return;
+        }
 
         if (_justHitGround) _hitGroundSfx?.Play();
 

@@ -280,8 +280,9 @@ public class Player : PlatformerObject
 
         if (actions.Grab && _grabbedBox is Box box)
         {
-            box.Position = Position;
-            box.Position.Y -= Size.Y;
+            var boxTargetPos = Position;
+            boxTargetPos.Y -= Size.Y;
+            box.TargetPosition = boxTargetPos;
         }
 
         if (rActions.Grab)
