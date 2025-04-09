@@ -17,6 +17,9 @@ public class SaveData
     private readonly SqliteConnection db;
     private SqliteTransaction? transaction;
 
+    private int knockedOutCount = 0;
+    private int ghostsAtFinishCount = 0;
+
     public SaveData(long saveId)
     {
         Directory.CreateDirectory(SaveFolderPath);
@@ -203,6 +206,20 @@ public class SaveData
         return count > 0;
     }
 
+    public int GetTokensCollectedCount()
+    {
+        var stmt = new SqliteCommand(
+            """
+            SELECT COUNT(*) FROM "CollectedTokens"
+            WHERE "saveId" = @saveId
+            """,
+            db
+        );
+        stmt.Parameters.AddWithValue("@saveId", SaveId);
+        var count = (long)stmt.ExecuteScalar()!;
+        return (int)count;
+    }
+
     public void SetControlScheme(ActionScheme.Schemes s)
     {
         var stmt = new SqliteCommand(
@@ -234,5 +251,31 @@ public class SaveData
             return ActionScheme.Schemes.WASD;
         }
         return (ActionScheme.Schemes)(int)(long)result;
+    }
+
+    // hacked in!
+    public void SetKnockedOutCount(int count)
+    {
+        knockedOutCount = count;
+    }
+    public int GetKnockedOutCount()
+    {
+        return knockedOutCount;
+    }
+    public void SetGhostsAtFinishCount(int count)
+    {
+        ghostsAtFinishCount = count;
+    }
+    public int GetGhostsAtFinishCount()
+    {
+        return ghostsAtFinishCount;
+    }
+    public void IncreaseKnockedOutCount()
+    {
+        knockedOutCount++;
+    }
+    public void IncreaseGhostsAtFinishCount()
+    {
+        ghostsAtFinishCount++;
     }
 }

@@ -47,6 +47,7 @@ public class GameScene : AbstractScene
     private const float BOX_PWNING_V_SQUARED = 5f * 5f;
 
 
+
     public GameScene() : base()
     {
         var path = "";
@@ -123,6 +124,8 @@ public class GameScene : AbstractScene
                 token.PreviouslyCollected = sd.IsTokenCollected(token.Guid);
             }
         }
+        sd.SetKnockedOutCount(0);
+        sd.SetGhostsAtFinishCount(0);
         sd.CommitTransaction();
     }
 
@@ -238,14 +241,14 @@ public class GameScene : AbstractScene
         Position = Vector2.Lerp(-_targetLookAtPos, Position, MathF.Pow(CAMERA_PULL_FACTOR, (float)gameTime.ElapsedGameTime.TotalSeconds * 10));
 
         ProcessPlayerStuff(gameTime);
-        ProcessGhostPwning();
+        ProcessGhostStuff();
 
         UpdateChildren(gameTime);
         UpdatePendingAndDestroyedChildren();
 
     }
 
-    private void ProcessGhostPwning()
+    private void ProcessGhostStuff()
     {
         foreach (var child in children)
         {
@@ -256,6 +259,17 @@ public class GameScene : AbstractScene
                     if (box.CheckObjectCollision(replayPlayer))
                     {
                         replayPlayer.Die();
+                        _saveData?.IncreaseKnockedOutCount();
+                    }
+                }
+            }
+            if (child is FinishLine fin)
+            {
+                foreach (var replayPlayer in _ghosts)
+                {
+                    if (replayPlayer.CheckObjectCollision(fin))
+                    {
+                        _saveData?.IncreaseGhostsAtFinishCount();
                     }
                 }
             }
@@ -283,6 +297,14 @@ public class GameScene : AbstractScene
                     _tokenSfx?.Play();
                     token.Destroy();
                     _saveData.SetTokenCollected(token.Guid);
+                }
+            }
+
+            if (child is FinishLine finishLine)
+            {
+                if (_player.CheckObjectCollision(finishLine))
+                {
+                    ChangeUpperScene(new FinishScene());
                 }
             }
         }
