@@ -30,7 +30,7 @@ public class Box : PlatformerObject
     public override void LoadContent(ContentManager content)
     {
         base.LoadContent(content);
-        _texture = content.Load<Texture2D>("Graphics/rect-cornered");
+        _texture = content.Load<Texture2D>("Graphics/box");
         _hitGroundSfx = content.Load<SoundEffect>("Audio/Sfx/hit_ground").CreateInstance();
         _hitGroundSfx.IsLooped = false;
     }
