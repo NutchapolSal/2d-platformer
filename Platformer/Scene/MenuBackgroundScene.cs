@@ -19,14 +19,20 @@ public class MenuBackgroundScene : AbstractScene
     private readonly Random _rand = new();
 
     private SceneManager? _sceneManager;
+    private Func<AbstractScene> _sceneMaker;
 
-    public MenuBackgroundScene() : base()
+    public MenuBackgroundScene() : this(() => new MenuScene())
     {
+    }
+
+    public MenuBackgroundScene(Func<AbstractScene> sceneMaker) : base()
+    {
+        _sceneMaker = sceneMaker;
     }
 
     public override void Initialize(Game game, SaveData sd)
     {
-        _sceneManager = new SceneManager(game, sd, new MenuScene());
+        _sceneManager = new SceneManager(game, sd, _sceneMaker.Invoke());
         _sceneManager.UpperSceneChanged += ChangeUpperScene;
 
         _sceneManager.Initialize();

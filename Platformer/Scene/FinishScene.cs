@@ -8,7 +8,6 @@ namespace Platformer.Scene;
 
 public class FinishScene : AbstractScene
 {
-    public override Color BackgroundColor => new(69, 41, 63);
     private Desktop? _desktop;
     SaveData? _saveData;
     public override void Initialize(Game game, SaveData sd)
@@ -41,7 +40,7 @@ public class FinishScene : AbstractScene
             Margin = new Thickness(0, 20),
             Padding = new Thickness(20, 10),
         };
-        backBtn.Click += (sender, args) => ChangeScene(new MenuBackgroundScene());
+        backBtn.Click += (sender, args) => ChangeScene(new MenuScene());
 
         var panel = new VerticalStackPanel
         {
@@ -64,7 +63,7 @@ public class FinishScene : AbstractScene
         base.Update(gameTime, parentTranslate);
         if (GoBackTriggered)
         {
-            ChangeScene(new MenuBackgroundScene());
+            ChangeScene(new MenuScene());
         }
     }
 
