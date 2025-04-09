@@ -158,6 +158,19 @@ public class WorldData
                                 }
                             );
                         }
+                        else if (entity._Identifier == "FinishLine")
+                        {
+                            room.Entities.Add(
+                                (tileMap) =>
+                                {
+                                    var finishLine = new FinishLine(tileMap)
+                                    {
+                                        Position = new Vector2(startXUnits + entity._Grid.X, startYUnits + entity._Grid.Y),
+                                    };
+                                    return finishLine;
+                                }
+                            );
+                        }
                     }
                 }
 
