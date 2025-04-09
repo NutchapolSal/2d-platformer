@@ -50,6 +50,7 @@ public class FinishScene : AbstractScene
             Widgets =
             {
                 finishLabel,
+                statsLabel,
                 backBtn
             }
         };
