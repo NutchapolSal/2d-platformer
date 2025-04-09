@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -17,7 +18,7 @@ public class TileMap : GameObject
 
     public Point TopLeftOffset = new(0, 0);
 
-    private Texture2D? tileTexture;
+    private Texture2D[]? tileTextures;
     private static readonly XY[] cornerValueToTileMapping =
     [
         new(0, 3),
@@ -45,7 +46,12 @@ public class TileMap : GameObject
 
     public override void LoadContent(ContentManager content)
     {
-        tileTexture = content.Load<Texture2D>("Graphics/tileset-test");
+        tileTextures = new Texture2D[] {
+            content.Load<Texture2D>("Graphics/Tileset-1"),
+            content.Load<Texture2D>("Graphics/Tileset-2"),
+            content.Load<Texture2D>("Graphics/Tileset-3"),
+            content.Load<Texture2D>("Graphics/Tileset-4"),
+        };
     }
 
     private bool _demoPaintAction = false;
@@ -78,16 +84,20 @@ public class TileMap : GameObject
 
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
-        Debug.Assert(tileTexture != null, "tileTexture should be loaded");
+        Debug.Assert(tileTextures != null, "tileTextures should be loaded");
 
         for (var v = 0; v < _map.GetLength(0) + 1; v++)
         {
             for (var u = 0; u < _map.GetLength(1) + 1; u++)
             {
-                var downRight = GetTile(u, v);
-                var downLeft = GetTile(u - 1, v);
-                var upRight = GetTile(u, v - 1);
-                var upLeft = GetTile(u - 1, v - 1);
+                // FIXME: render multiple textures correctly
+                int colorIdx = Math.Max(GetTile(u, v) - 1, 0);
+                var tileTexture = tileTextures[colorIdx];
+
+                int downRight = Math.Min(GetTile(u, v), 1);
+                int downLeft = Math.Min(GetTile(u - 1, v), 1);
+                int upRight = Math.Min(GetTile(u, v - 1), 1);
+                int upLeft = Math.Min(GetTile(u - 1, v - 1), 1);
 
                 var cornerValue = upLeft * 1 + upRight * 2 + downLeft * 4 + downRight * 8;
                 var (uTile, vTile) = cornerValueToTileMapping[cornerValue];
