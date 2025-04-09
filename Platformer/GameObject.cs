@@ -131,7 +131,7 @@ public class GameObject
     /// <summary>
     /// This also destroys all children of the object.
     /// </summary>
-    public void Destroy()
+    public virtual void Destroy()
     {
         foreach (var child in children)
         {

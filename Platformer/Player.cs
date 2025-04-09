@@ -133,6 +133,14 @@ public class Player : PlatformerObject
         _wallGrabStamina = 1f;
     }
 
+    public override void Destroy()
+    {
+        _slidingSfx?.Stop();
+        _runningSfx?.Stop();
+        base.Destroy();
+    }
+
+
     public override void LoadContent(ContentManager content)
     {
         base.LoadContent(content);

@@ -30,6 +30,7 @@ public class SceneManager
 
         CurrentScene.SceneChanged -= ChangeScene;
         CurrentScene.UpperSceneChanged -= ChangeUpperScene;
+        CurrentScene.Destroy();
         CurrentScene = newScene;
         CurrentScene.SceneChanged += ChangeScene;
         CurrentScene.UpperSceneChanged += ChangeUpperScene;
