@@ -10,6 +10,7 @@ namespace Platformer.Scene;
 
 public class MenuScene : AbstractScene
 {
+    private Texture2D? _logoTexture;
     private Game? _game;
     private Desktop? _desktop;
 
@@ -25,6 +26,7 @@ public class MenuScene : AbstractScene
     public override void LoadContent(ContentManager content)
     {
         base.LoadContent(content);
+        _logoTexture = content.Load<Texture2D>("Graphics/logo");
 
         Button startBtn = new()
         {
@@ -61,8 +63,8 @@ public class MenuScene : AbstractScene
         VerticalStackPanel menu = new()
 
         {
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Bottom,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
             Widgets =
             {
                 startBtn,
@@ -70,7 +72,7 @@ public class MenuScene : AbstractScene
                 creditsBtn,
                 quitBtn,
             },
-            Margin = new Thickness(0, 0, 200, 50),
+            Margin = new Thickness(0, 200, 0, 0),
             Spacing = 6
         };
 
@@ -88,6 +90,24 @@ public class MenuScene : AbstractScene
         {
             _game.Exit();
         }
+    }
+
+    public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
+    {
+        Debug.Assert(_logoTexture is not null, "Logo texture should be loaded");
+        var wave = (float)(Math.Sin(gameTime.TotalGameTime.TotalSeconds * Math.PI * 1.2) * 2);
+
+        spriteBatch.Draw(
+            _logoTexture,
+            ScreenPositionO(new Vector2(0, wave - Game1.FRAME_SIZE.Y / 3.5f)),
+            null,
+            Color.White,
+            0,
+            new Vector2(_logoTexture.Width / 2f, _logoTexture.Height / 2f),
+            (1f / 16f) * GameObject.PIXELS_PER_UNIT,
+            SpriteEffects.None,
+            0
+        );
     }
 
     public override Desktop? DrawMyra()

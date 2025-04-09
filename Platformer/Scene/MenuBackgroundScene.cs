@@ -14,7 +14,6 @@ namespace Platformer.Scene;
 
 public class MenuBackgroundScene : AbstractScene
 {
-
     public override Color BackgroundColor => new(69, 41, 63);
 
     private readonly Random _rand = new();
