@@ -1623,7 +1623,7 @@
 						},
 						{
 							"__identifier": "PlayerSpawn",
-							"__grid": [41,44],
+							"__grid": [1,19],
 							"__pivot": [0.5,1],
 							"__tags": [],
 							"__tile": null,
@@ -1632,10 +1632,10 @@
 							"width": 32,
 							"height": 112,
 							"defUid": 2,
-							"px": [664,720],
+							"px": [24,320],
 							"fieldInstances": [],
-							"__worldX": 11608,
-							"__worldY": 656
+							"__worldX": 10968,
+							"__worldY": 256
 						}
 					]
 				},
