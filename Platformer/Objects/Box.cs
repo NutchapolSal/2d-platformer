@@ -18,6 +18,7 @@ public class Box : PlatformerObject
     private float _gravityVY = 0;
     public bool IsHeld { get; private set; } = false;
     public Vector2? TargetPosition;
+    private bool _firstSound = true;
 
     public Box(TileMap referenceMap) : base(referenceMap)
     {
@@ -62,7 +63,11 @@ public class Box : PlatformerObject
             return;
         }
 
-        if (_justHitGround) _hitGroundSfx?.Play();
+        if (_justHitGround)
+        {
+            if (_firstSound) { _firstSound = false; }
+            else { _hitGroundSfx?.Play(); }
+        }
 
         if (!_isOnGround)
         {
