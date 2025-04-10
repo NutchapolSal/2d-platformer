@@ -28,7 +28,7 @@ public class FinishScene : AbstractScene
         };
         var statsLabel = new Label
         {
-            Text = $"You finished at {_saveData.GetGhostsAtFinishCount() + 1} place and knocked out {_saveData.GetKnockedOutCount()} other people.",
+            Text = $"You finished at {_saveData.GetGhostsAtFinishCount() + 1} place and knocked out {_saveData.GetKnockedOutCount()} other people.\nYou have {_saveData.GetTokensCollectedCount()} tokens.",
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
