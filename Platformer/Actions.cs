@@ -101,7 +101,7 @@ public class ActionScheme
             Up = [Keys.W],
             Down = [Keys.S],
             Jump = [Keys.Space],
-            Grab = [Keys.Z, Keys.V, Keys.NumPad6, Keys.LeftShift],
+            Grab = [Keys.LeftShift],
         };
     }
 
@@ -126,8 +126,8 @@ public class ActionScheme
             MoveRight = [Keys.D],
             Up = [Keys.W],
             Down = [Keys.S],
-            Jump = [Keys.NumPad0],
-            Grab = [Keys.NumPad6],
+            Jump = [Keys.NumPad0, Keys.RightShift],
+            Grab = [Keys.NumPad6, Keys.OemPipe],
             Back = [Keys.Escape],
         };
     }
