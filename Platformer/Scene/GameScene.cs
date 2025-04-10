@@ -306,6 +306,7 @@ public class GameScene : AbstractScene
             {
                 if (_player.CheckObjectCollision(finishLine))
                 {
+                    _player.Finish();
                     ChangeUpperScene(new MenuBackgroundScene(() => new FinishScene()));
                 }
             }

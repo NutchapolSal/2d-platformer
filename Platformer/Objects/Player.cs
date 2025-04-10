@@ -589,14 +589,14 @@ public class Player : PlatformerObject
         }
     }
 
-    public void Die()
+    public virtual void Die()
     {
         Dead = true;
         Done = true;
         // _animationName = "i used to be a parkourer like you. then i took a box in the face";
     }
 
-    public void Finish()
+    public virtual void Finish()
     {
         Done = true;
     }

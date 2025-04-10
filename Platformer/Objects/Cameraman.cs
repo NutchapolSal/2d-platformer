@@ -39,6 +39,16 @@ public class Cameraman : Player
         }
     }
 
+    public override void Finish()
+    {
+        base.Finish();
+        if (isRecording)
+        {
+            record?.WriteToFile($"{Guid.NewGuid()}.replay");
+            isRecording = false;
+        }
+    }
+
     public override void Draw(SpriteBatch spriteBatch, GameTime gameTime)
     {
         base.Draw(spriteBatch, gameTime);
